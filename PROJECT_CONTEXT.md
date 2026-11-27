@@ -100,10 +100,14 @@
 ---
 
 ## 7. Current Project Status
-- **Status**: Stage 1 complete; baseline established on dedicated branch.
-- **Active Branch**: `development` (created from `tarea-12-pagina-cambios`).
-- **Retained Project Files**:
-  - `documents/cv.pdf` (primary CV document for download)
-  - `AGENTS.md` (shared rules and guidelines for Codex and Antigravity)
-  - `PROJECT_CONTEXT.md` (project specifications and status tracking)
-- **Implementation State**: Clean workspace baseline established; previous portfolio files (`index.html`, `style.css`, `script.js`) removed to begin vanilla Canvas game development.
+- **Status**: Stage 2 Prototype Scaffolding Complete (Awaiting Student Tasks B & C).
+- **Active Branch**: `development`
+- **Implemented Architecture**:
+  - Modular ES6 structure (`src/main.js`, `src/engine.js`, `src/input.js`, `src/player.js`, `src/collision.js`, `src/renderer.js`).
+  - Integrated student's `normalizeVector` function with 100% automated test coverage (`test/vector.test.js`).
+  - Delta-time game loop (`requestAnimationFrame`) with frame-rate-independent physics and capped delta time.
+  - Centered HTML5 canvas (800×600) with responsive CSS letterbox styling and live debug coordinates HUD.
+- **Pending Student Tasks**:
+  - **Task B**: Inner AABB boolean overlap check in `src/collision.js`.
+  - **Task C**: Procedural directional Miffy facial rendering in `src/renderer.js`.
+- **Git State**: Clean working tree on `development`, uncommitted pending user approval.

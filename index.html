@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Miffy 2D Interactive CV - Prototype (Stage 2)</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="prototype-container">
+    <header class="header">
+      <h1>Miffy 2D Interactive CV &mdash; Stage 2 Prototype</h1>
+      <p class="subtitle">Core Engine: 4-Direction Movement, Delta Time & Collision Validation</p>
+    </header>
+
+    <main class="canvas-wrapper">
+      <canvas id="gameCanvas" width="800" height="600"></canvas>
+    </main>
+
+    <footer class="hud-panel">
+      <div class="instructions">
+        <span class="badge">Controls</span>
+        <span>Use <strong>WASD</strong> or <strong>Arrow Keys</strong> to move.</span>
+      </div>
+      <div class="debug-info">
+        <span class="badge">Debug</span>
+        <span id="debugCoords">X: 0 | Y: 0 | Facing: down</span>
+      </div>
+    </footer>
+  </div>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
