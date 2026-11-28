@@ -185,17 +185,20 @@ Assets are organized under `assets/` to distinguish raw references from processe
 ---
 
 ## 10. Current Project Status
-- **Status**: Stage 2 Prototype — Student Task B Complete & Verified (AABB Collision Detection & Wall Sliding); Student Task C Pending.
-- **Active Branch**: `feature/aabb-collision` (merging into `development`).
+- **Status**: Stage 2 Prototype Complete (Core Engine, AABB Collision, and Directional Miffy Sprites Verified).
+- **Active Branch**: `feature/directional-sprites` (merging into `development`).
 - **Verified Asset State**:
   - 1 selected environment concept (`neighborhood-morning-v1.png`).
-  - 3 character turnaround and walk reference concepts in `assets/characters/miffy/references/`.
-  - Zero processed/transparent game-ready sprite sheets yet.
+  - 3 character turnaround and walk reference concepts in `assets/characters/miffy/references/` (preserved untouched).
+  - 4 processed, standardized game-ready directional sprites in `assets/characters/miffy/` (`miffy-down.png`, `miffy-up.png`, `miffy-left.png`, `miffy-right.png`).
+- **Design Decisions & Deferred Items**:
+  - *Static Directional Sprites*: Intentional design baseline for visual clarity; multi-frame walking cycles and limb animations are deferred.
+  - *Sprite-to-Hitbox Aspect Ratio*: The sprite source ratio ($280 \times 480$) and collision hitbox ($32 \times 40$) are noted as a potential future tuning refinement; current appearance is approved.
 - **Code State**:
   - Core modular engine running on `http://localhost:8000`.
-  - Student Task B (AABB overlap & wall sliding in `src/collision.js`) fully implemented, verified with 12 collision tests.
-  - Student Task C (procedural character renderer) pending student completion.
-- **Git State**: Task B implementation, tests, and documentation staged for commit on `feature/aabb-collision`.
+  - Student Task B (AABB overlap & wall sliding in `src/collision.js`) complete and verified with 12 unit tests.
+  - Student Task C (Directional Miffy sprite rendering with graceful placeholder fallback) complete and verified visually and through automated tests.
+- **Git State**: Task C assets, code, and documentation staged on `feature/directional-sprites`.
 
 ---
 
