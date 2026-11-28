@@ -95,3 +95,34 @@ Created a comprehensive test suite using Node.js's native test runner (`node --t
   - 4 individual vector normalization test cases (`test/vector.test.js`).
   - *Note on Node Test Runner Metrics*: Node's summary reports 17 tests because it counts the root `describe` block (`Student Task B: AABB Collision Detection Tests`) as a test entity alongside the 16 leaf test cases.
 - Git State: Verified on branch `feature/aabb-collision`.
+
+
+---
+
+## Entry: 2026-11-27 — Task C: Directional Sprite Extraction & Rendering
+
+### 1. Objectives & Summary
+Implemented Task C on branch `feature/directional-sprites`: extracted the 4 standing directional views from `assets/characters/miffy/references/miffy-turnaround.png`, removed the off-white background via edge-connected flood-fill while strictly preserving Miffy's ivory-white fur, delicate dark outlines, pink dress, and facial features, standardized their dimensions, preloaded them in `src/main.js`, and integrated directional sprite blitting with fallback support in `src/renderer.js`.
+
+### 2. Extracted Sprite Inventory (`assets/characters/miffy/`)
+- `miffy-down.png` (280×480 RGBA, centered, bottom-aligned): Front-facing view with eyes and mouth.
+- `miffy-up.png` (280×480 RGBA, centered, bottom-aligned): Back-facing view showing pink dress back and round tail.
+- `miffy-left.png` (280×480 RGBA, centered, bottom-aligned): Profile view facing left.
+- `miffy-right.png` (280×480 RGBA, centered, bottom-aligned): Profile view facing right.
+- *Preservation Note*: All original reference sheets in `assets/characters/miffy/references/` remain untouched.
+
+### 3. Rendering & Preloading Architecture
+- **Preloading (`src/main.js`)**: An asynchronous `preloadSprites()` helper loads all 4 images before starting `GameLoop`. If any image fails to load, it resolves gracefully with `null` so the game loop never crashes.
+- **Directional Rendering & Fallback (`src/renderer.js`)**:
+  - `drawRabbit(ctx, player)` checks if `this.sprites[player.facing]` is loaded and complete.
+  - If loaded, it renders the sprite scaled into the player's physical hitbox dimensions (`32×40`).
+  - If not loaded, it falls back to the high-contrast placeholder rectangle with directional text label (`DOWN`, `UP`, `LEFT`, `RIGHT`).
+- **Hitbox & Physics Invariance**: The collision bounding box (`32×40`), player position coordinates (`player.x`, `player.y`), and AABB resolution logic remain 100% identical.
+- **Design Decisions & Deferred Work**:
+  - *Static Directional Sprites as an Intentional Design Choice*: Clean, recognizable static directional poses were chosen to establish immediate visual identity and maintain engine stability. Full walking cycle frames and limb animations are deferred to a later iteration.
+  - *Sprite-to-Hitbox Aspect Ratio Difference*: The raw sprite canvas is $280 \times 480$ (aspect ratio $\approx 0.583$), whereas the physical collision hitbox is $32 \times 40$ (aspect ratio $0.800$). The current rendering slightly compresses the sprite horizontally to fit flush into the hitbox, which has been visually approved by the project owner. Refining this aspect ratio (e.g. tuning hitbox dimensions or rendering with an offset visual bounding box) is noted as a potential future refinement without altering the current approved appearance.
+
+### 4. Verification Evidence
+- **Automated Tests**: Executed `npm test`. All 16 individual test cases (12 collision, 4 vector normalization) passed with 0 failures.
+- **HTTP Server**: Local server active at `http://localhost:8000`. All 4 sprite endpoints verified returning `HTTP 200 OK`.
+- **Git State**: Feature work contained on `feature/directional-sprites`.

@@ -8,10 +8,20 @@
 export class CanvasRenderer {
   /**
    * @param {HTMLCanvasElement} canvas
+   * @param {Record<string, HTMLImageElement>} [sprites=null] Preloaded directional sprites
    */
-  constructor(canvas) {
+  constructor(canvas, sprites = null) {
     this.canvas = canvas;
     this.ctx = canvas.getContext('2d');
+    this.sprites = sprites || {};
+  }
+
+  /**
+   * Sets or updates preloaded directional sprites.
+   * @param {Record<string, HTMLImageElement>} sprites
+   */
+  setSprites(sprites) {
+    this.sprites = sprites;
   }
 
   /**
@@ -32,7 +42,7 @@ export class CanvasRenderer {
     // 3. Draw static obstacles
     this.drawObstacles(ctx, obstacles);
 
-    // 4. Draw character (Task C Hook)
+    // 4. Draw character
     this.drawRabbit(ctx, player);
   }
 
@@ -74,39 +84,37 @@ export class CanvasRenderer {
   }
 
   /**
-   * =========================================================================
-   * STUDENT TASK C: Procedural Rabbit Directional Rendering
-   * =========================================================================
-   * Draw Miffy / Nijntje procedural placeholder facing in one of four directions:
-   * player.facing is 'down', 'up', 'left', or 'right'.
+   * Renders Miffy using the directional sprite if available,
+   * with automatic fallback to placeholder if not loaded.
    * 
-   * Useful Canvas 2D operations:
-   * - ctx.fillStyle, ctx.strokeStyle, ctx.lineWidth
-   * - ctx.beginPath(), ctx.arc(x, y, radius, 0, Math.PI * 2), ctx.fill(), ctx.stroke()
-   * - ctx.fillRect(x, y, w, h), ctx.strokeRect(x, y, w, h)
-   * 
-   * Current baseline: Renders clean placeholder hitbox and facing text label
-   * so movement is immediately visible and playable.
+   * Hitbox coordinates (player.x, player.y, player.width, player.height)
+   * are preserved identically.
    * 
    * @param {CanvasRenderingContext2D} ctx
    * @param {object} player
    */
   drawRabbit(ctx, player) {
-    // Current baseline placeholder (silhouette box with direction label):
-    ctx.fillStyle = '#f8f8f2';
-    ctx.fillRect(player.x, player.y, player.width, player.height);
+    const sprite = this.sprites ? this.sprites[player.facing] : null;
 
-    ctx.strokeStyle = '#bd93f9';
-    ctx.lineWidth = 2;
-    ctx.strokeRect(player.x, player.y, player.width, player.height);
+    if (sprite && sprite.complete && sprite.naturalWidth > 0) {
+      // Scale sprite to fit the player's physical dimensions (width=32, height=40)
+      // Enable crisp pixel/clean scaling
+      ctx.imageSmoothingEnabled = true;
+      ctx.drawImage(sprite, player.x, player.y, player.width, player.height);
+    } else {
+      // Fallback placeholder renderer (bounding box with direction label)
+      ctx.fillStyle = '#f8f8f2';
+      ctx.fillRect(player.x, player.y, player.width, player.height);
 
-    // Direction indicator
-    ctx.fillStyle = '#282a36';
-    ctx.font = '10px monospace';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(player.facing.toUpperCase(), player.x + player.width / 2, player.y + player.height / 2);
+      ctx.strokeStyle = '#bd93f9';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(player.x, player.y, player.width, player.height);
 
-    // TODO (Task C - Student): Add your procedural bunny ears and face details!
+      ctx.fillStyle = '#282a36';
+      ctx.font = '10px monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(player.facing.toUpperCase(), player.x + player.width / 2, player.y + player.height / 2);
+    }
   }
 }
