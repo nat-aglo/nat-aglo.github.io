@@ -56,3 +56,42 @@ To preserve hands-on learning and ownership, two core logical tasks were scaffol
   - Command: `python3 -m http.server 8000`
   - Status: HTTP 200 OK, valid canvas element rendered, module entry point loaded.
 - **Git Status**: Clean working tree on `development`, preserving `javascript-practice/`.
+
+
+---
+
+## Entry: 2026-11-27 — Student Task B: AABB Collision Detection Verification
+
+### 1. Student Implementation Reviewed
+The student independently derived and implemented Axis-Aligned Bounding Box (AABB) collision detection in `src/collision.js`:
+
+```javascript
+checkAABBOverlap(rectA, rectB) {
+  const overlapX = (rectB.x < rectA.x + rectA.width) && (rectA.x < rectB.x + rectB.width);
+  const overlapY = (rectB.y < rectA.y + rectA.height) && (rectA.y < rectB.y + rectB.height);
+  return overlapX && overlapY;
+}
+```
+
+### 2. Code Review & Mathematical Analysis
+- **Correctness**: The implementation cleanly decomposes 2D intersection into independent 1D interval overlap tests on the X and Y axes.
+- **Symmetry**: The condition is symmetric with respect to `rectA` and `rectB`.
+- **Edge-Touching Behavior**: By using strict inequality (`<`), boxes that touch exactly at the boundary (e.g. `A.right === B.left`) evaluate to `false`. This is the exact desired behavior for continuous 2D games, allowing Miffy to slide flush along walls and obstacle borders without snagging.
+- **Efficiency**: Pure primitive comparisons with zero allocations or complex math overhead.
+
+### 3. Automated Test Suite (`test/collision.test.js`)
+Created a comprehensive test suite using Node.js's native test runner (`node --test`), covering:
+- Partial intersection between overlapping boxes.
+- Horizontal and vertical clear separation.
+- Complete enclosure (one box inside another).
+- Edge-touching (flush borders) and diagonal corner-touching non-collision.
+- Movement resolution: open space translation, canvas boundary clamping (all 4 walls: `x=0`, `x=800`, `y=0`, `y=600`).
+- Obstacle stopping and multi-axis wall sliding.
+
+### 4. Verification Evidence
+- Command: `node --test test/**/*.test.js` (or `npm test`)
+- Test Results: **16 individual test cases across 4 suites, 0 failures** (duration: ~125 ms).
+  - 12 individual collision test cases (`test/collision.test.js`): 6 overlap geometry cases and 6 movement resolution/boundary/sliding cases.
+  - 4 individual vector normalization test cases (`test/vector.test.js`).
+  - *Note on Node Test Runner Metrics*: Node's summary reports 17 tests because it counts the root `describe` block (`Student Task B: AABB Collision Detection Tests`) as a test entity alongside the 16 leaf test cases.
+- Git State: Verified on branch `feature/aabb-collision`.

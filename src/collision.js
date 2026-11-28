@@ -38,10 +38,11 @@ export class CollisionSystem {
    * @param {{ x: number, y: number, width: number, height: number }} rectB
    * @returns {boolean} True if overlapping, false otherwise
    */
+
   checkAABBOverlap(rectA, rectB) {
-    // TODO (Task B - Student): Replace the placeholder below with your AABB logic.
-    // When completed, obstacles will immediately become solid!
-    return false;
+    const overlapX = (rectB.x < rectA.x + rectA.width) && (rectA.x < rectB.x + rectB.width);
+    const overlapY = (rectB.y < rectA.y + rectA.height) && (rectA.y < rectB.y + rectB.height);
+    return overlapX && overlapY;
   }
 
   /**

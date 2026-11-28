@@ -185,13 +185,26 @@ Assets are organized under `assets/` to distinguish raw references from processe
 ---
 
 ## 10. Current Project Status
-- **Status**: Stage 2 Prototype Scaffolding Complete; Artistic Direction & Concept Asset Inventory Aligned.
-- **Active Branch**: `development`
+- **Status**: Stage 2 Prototype — Student Task B Complete & Verified (AABB Collision Detection & Wall Sliding); Student Task C Pending.
+- **Active Branch**: `feature/aabb-collision` (merging into `development`).
 - **Verified Asset State**:
   - 1 selected environment concept (`neighborhood-morning-v1.png`).
   - 3 character turnaround and walk reference concepts in `assets/characters/miffy/references/`.
   - Zero processed/transparent game-ready sprite sheets yet.
 - **Code State**:
   - Core modular engine running on `http://localhost:8000`.
-  - Student Task B (AABB overlap) and Task C (procedural character renderer) pending student completion.
-- **Git State**: All assets, practice files, and scaffolding untracked/uncommitted pending student review and approval.
+  - Student Task B (AABB overlap & wall sliding in `src/collision.js`) fully implemented, verified with 12 collision tests.
+  - Student Task C (procedural character renderer) pending student completion.
+- **Git State**: Task B implementation, tests, and documentation staged for commit on `feature/aabb-collision`.
+
+---
+
+## 11. Development Workflow & AI Preferences
+- ChatGPT as central coordinator and tutor.
+- Antigravity as the primary development agent.
+- Codex as the secondary agent.
+- Flash 3.8 Low as the default AGY configuration.
+- Explicit model, reasoning effort and estimated token consumption for each AI assignment.
+- Sequential instructions with verification before advancing.
+- Independent implementation of designated student exercises.
+
