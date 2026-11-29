@@ -5,14 +5,14 @@ import { CollisionSystem } from './collision.js';
 import { CanvasRenderer } from './renderer.js';
 
 /**
- * Preloads all 4 directional sprites.
- * Returns a promise resolving to a dictionary of HTMLImageElements.
+ * Preloads all 4 directional sprites and the neighborhood background image.
+ * Returns a promise resolving to { sprites, background }.
  */
-function preloadSprites() {
+function preloadAssets() {
   const directions = ['down', 'up', 'left', 'right'];
   const sprites = {};
   
-  const promises = directions.map(dir => {
+  const spritePromises = directions.map(dir => {
     return new Promise(resolve => {
       const img = new Image();
       img.src = `assets/characters/miffy/miffy-${dir}.png`;
@@ -23,12 +23,25 @@ function preloadSprites() {
       img.onerror = (err) => {
         console.warn(`Failed to load sprite for ${dir}, fallback will be used:`, err);
         sprites[dir] = null;
-        resolve(); // Resolve anyway so game loop still starts with fallback
+        resolve();
       };
     });
   });
 
-  return Promise.all(promises).then(() => sprites);
+  const backgroundPromise = new Promise(resolve => {
+    const bg = new Image();
+    bg.src = 'assets/environments/neighborhood/neighborhood-morning-v1.png';
+    bg.onload = () => resolve(bg);
+    bg.onerror = (err) => {
+      console.warn('Failed to load neighborhood background, fallback color will be used:', err);
+      resolve(null);
+    };
+  });
+
+  return Promise.all([...spritePromises, backgroundPromise]).then(results => {
+    const background = results[results.length - 1];
+    return { sprites, background };
+  });
 }
 
 window.addEventListener('DOMContentLoaded', async () => {
@@ -38,14 +51,40 @@ window.addEventListener('DOMContentLoaded', async () => {
     return;
   }
 
-  // Preload sprites before starting loop
-  const sprites = await preloadSprites();
+  // Preload sprites and background before starting loop
+  const { sprites, background } = await preloadAssets();
 
   // Setup instances
   const input = new InputManager();
-  const player = new Player(384, 280, 32, 40, 220); // Center start
+
+  // Miffy scale: 42x72 px (~72 logical pixels height, proportional to storefronts)
+  // Spawn position: In front of central Stationery & Toy Shop (X: 620, Y: 510)
+  const player = new Player(620, 510, 42, 72, 220);
   const collision = new CollisionSystem(canvas.width, canvas.height);
-  const renderer = new CanvasRenderer(canvas, sprites);
+  const renderer = new CanvasRenderer(canvas, sprites, background);
+
+  // Optional collision debug toggle listener (press 'C' or click button)
+  const debugToggleBtn = document.getElementById('toggleCollisionDebug');
+  const updateDebugBtnUI = () => {
+    if (debugToggleBtn) {
+      debugToggleBtn.textContent = renderer.showCollisionDebug ? 'Collisions: Visible' : 'Collisions: Hidden';
+      debugToggleBtn.classList.toggle('active', renderer.showCollisionDebug);
+    }
+  };
+
+  if (debugToggleBtn) {
+    debugToggleBtn.addEventListener('click', () => {
+      renderer.toggleCollisionDebug();
+      updateDebugBtnUI();
+    });
+  }
+
+  window.addEventListener('keydown', (e) => {
+    if (e.code === 'KeyC') {
+      renderer.toggleCollisionDebug();
+      updateDebugBtnUI();
+    }
+  });
 
   // Update logic
   const update = (dt) => {
@@ -68,5 +107,5 @@ window.addEventListener('DOMContentLoaded', async () => {
   const loop = new GameLoop(update, render);
   loop.start();
 
-  console.log('Stage 2 Prototype Game Loop started with directional sprites.');
+  console.log('Stage 3 Neighborhood Integration active. Canvas: 1280x720.');
 });

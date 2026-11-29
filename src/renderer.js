@@ -1,19 +1,28 @@
 /**
  * Canvas Renderer Module.
  * Responsible for visual output on the HTML5 Canvas context.
- * 
- * NOTE FOR STUDENT (Task C):
- * The procedural rabbit directional drawing is preserved for your implementation!
  */
 export class CanvasRenderer {
   /**
    * @param {HTMLCanvasElement} canvas
    * @param {Record<string, HTMLImageElement>} [sprites=null] Preloaded directional sprites
+   * @param {HTMLImageElement} [background=null] Preloaded neighborhood background image
    */
-  constructor(canvas, sprites = null) {
+  constructor(canvas, sprites = null, background = null) {
     this.canvas = canvas;
     this.ctx = canvas.getContext('2d');
     this.sprites = sprites || {};
+    this.background = background || null;
+    this.showCollisionDebug = false; // Optional collision debug overlay, disabled by default
+  }
+
+  /**
+   * Toggles or sets collision debug overlay visibility.
+   * @param {boolean} [show]
+   */
+  toggleCollisionDebug(show) {
+    this.showCollisionDebug = show !== undefined ? show : !this.showCollisionDebug;
+    return this.showCollisionDebug;
   }
 
   /**
@@ -25,6 +34,14 @@ export class CanvasRenderer {
   }
 
   /**
+   * Sets or updates preloaded background.
+   * @param {HTMLImageElement} background
+   */
+  setBackground(background) {
+    this.background = background;
+  }
+
+  /**
    * Clears canvas and renders all game elements.
    * @param {object} player
    * @param {Array<object>} obstacles
@@ -32,55 +49,53 @@ export class CanvasRenderer {
   render(player, obstacles) {
     const { ctx, canvas } = this;
 
-    // 1. Clear background
-    ctx.fillStyle = '#161922';
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    // 1. Render neighborhood background without cropping or distortion
+    if (this.background && this.background.complete && this.background.naturalWidth > 0) {
+      ctx.drawImage(this.background, 0, 0, canvas.width, canvas.height);
+    } else {
+      // Fallback background color if image not ready
+      ctx.fillStyle = '#f6f0e6';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+    }
 
-    // 2. Draw subtle grid background
-    this.drawBackgroundGrid(ctx, canvas.width, canvas.height);
+    // 2. Optional collision-debug overlay (disabled by default)
+    if (this.showCollisionDebug) {
+      this.drawCollisionDebug(ctx, obstacles, player);
+    }
 
-    // 3. Draw static obstacles
-    this.drawObstacles(ctx, obstacles);
-
-    // 4. Draw character
+    // 3. Draw character with approved appearance
     this.drawRabbit(ctx, player);
   }
 
-  drawBackgroundGrid(ctx, width, height) {
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.05)';
-    ctx.lineWidth = 1;
-    const step = 40;
-
-    ctx.beginPath();
-    for (let x = 0; x <= width; x += step) {
-      ctx.moveTo(x, 0);
-      ctx.lineTo(x, height);
-    }
-    for (let y = 0; y <= height; y += step) {
-      ctx.moveTo(0, y);
-      ctx.lineTo(width, y);
-    }
-    ctx.stroke();
-  }
-
-  drawObstacles(ctx, obstacles) {
+  /**
+   * Draws collision boundaries for debugging purposes when enabled.
+   * @param {CanvasRenderingContext2D} ctx
+   * @param {Array<object>} obstacles
+   * @param {object} player
+   */
+  drawCollisionDebug(ctx, obstacles, player) {
+    // Draw obstacles in semi-transparent red/pink
+    ctx.save();
     obstacles.forEach(obs => {
-      // Body
-      ctx.fillStyle = '#ff79c6';
+      ctx.fillStyle = 'rgba(255, 65, 108, 0.28)';
       ctx.fillRect(obs.x, obs.y, obs.width, obs.height);
 
-      // Border
-      ctx.strokeStyle = '#f8f8f2';
-      ctx.lineWidth = 2;
+      ctx.strokeStyle = '#ff416c';
+      ctx.lineWidth = 1.5;
       ctx.strokeRect(obs.x, obs.y, obs.width, obs.height);
 
-      // Label
-      ctx.fillStyle = '#282a36';
-      ctx.font = 'bold 12px monospace';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(obs.label, obs.x + obs.width / 2, obs.y + obs.height / 2);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '10px monospace';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'top';
+      ctx.fillText(obs.label || obs.id, obs.x + 4, obs.y + 4);
     });
+
+    // Draw player hitbox outline in bright green
+    ctx.strokeStyle = '#00ff88';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(player.x, player.y, player.width, player.height);
+    ctx.restore();
   }
 
   /**
@@ -97,8 +112,6 @@ export class CanvasRenderer {
     const sprite = this.sprites ? this.sprites[player.facing] : null;
 
     if (sprite && sprite.complete && sprite.naturalWidth > 0) {
-      // Scale sprite to fit the player's physical dimensions (width=32, height=40)
-      // Enable crisp pixel/clean scaling
       ctx.imageSmoothingEnabled = true;
       ctx.drawImage(sprite, player.x, player.y, player.width, player.height);
     } else {
