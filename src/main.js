@@ -3,6 +3,8 @@ import { InputManager } from './input.js';
 import { Player } from './player.js';
 import { CollisionSystem } from './collision.js';
 import { CanvasRenderer } from './renderer.js';
+import { CVManager } from './cvManager.js';
+import { CVUI } from './cvUI.js';
 
 /**
  * Preloads all 4 directional sprites and the neighborhood background image.
@@ -44,7 +46,7 @@ function preloadAssets() {
   });
 }
 
-window.addEventListener('DOMContentLoaded', async () => {
+async function bootstrap() {
   const canvas = document.getElementById('gameCanvas');
   if (!canvas) {
     console.error('Game canvas element not found.');
@@ -63,6 +65,14 @@ window.addEventListener('DOMContentLoaded', async () => {
   const collision = new CollisionSystem(canvas.width, canvas.height);
   const renderer = new CanvasRenderer(canvas, sprites, background);
 
+  // Initialize CV system and UI overlays
+  const cvManager = new CVManager();
+  const cvUI = new CVUI({
+    container: canvas.parentElement,
+    cvManager,
+    inputManager: input
+  });
+
   // Optional collision debug toggle listener (press 'C' or click button)
   const debugToggleBtn = document.getElementById('toggleCollisionDebug');
   const updateDebugBtnUI = () => {
@@ -80,7 +90,7 @@ window.addEventListener('DOMContentLoaded', async () => {
   }
 
   window.addEventListener('keydown', (e) => {
-    if (e.code === 'KeyC') {
+    if (e.code === 'KeyC' && !cvUI.isOpen) {
       renderer.toggleCollisionDebug();
       updateDebugBtnUI();
     }
@@ -88,10 +98,15 @@ window.addEventListener('DOMContentLoaded', async () => {
 
   // Update logic
   const update = (dt) => {
+    // 1. Proximity check for storefront interaction
+    const nearby = cvManager.findNearbyStorefront(player);
+    cvUI.setNearbyStorefront(nearby);
+
+    // 2. Movement update (paused automatically if modal is open)
     const dir = input.getDirection();
     player.update(dir, dt, collision);
 
-    // Update debug HUD
+    // 3. Update debug HUD
     const debugCoord = document.getElementById('debugCoords');
     if (debugCoord) {
       debugCoord.textContent = `X: ${Math.round(player.x)} | Y: ${Math.round(player.y)} | Facing: ${player.facing}`;
@@ -107,5 +122,31 @@ window.addEventListener('DOMContentLoaded', async () => {
   const loop = new GameLoop(update, render);
   loop.start();
 
+  // Support direct URL query parameters for deep-linking and visual testing
+  // e.g. ?open=stationery, ?expand=progress, ?collected=cafe,flower
+  const urlParams = new URLSearchParams(window.location.search);
+  const collectedParam = urlParams.get('collected');
+  if (collectedParam) {
+    collectedParam.split(',').forEach(id => cvManager.collect(id.trim()));
+  }
+  const expandParam = urlParams.get('expand');
+  if (expandParam === 'progress' || expandParam === 'true') {
+    cvUI.isProgressExpanded = true;
+    cvUI.renderProgress(cvManager.getProgress());
+  }
+  const openParam = urlParams.get('open');
+  if (openParam) {
+    const targetSf = cvManager.getFragment(openParam);
+    if (targetSf) {
+      cvUI.openModal(targetSf);
+    }
+  }
+
   console.log('Stage 3 Neighborhood Integration active. Canvas: 1280x720.');
-});
+}
+
+if (document.readyState === 'loading') {
+  window.addEventListener('DOMContentLoaded', bootstrap);
+} else {
+  bootstrap();
+}
