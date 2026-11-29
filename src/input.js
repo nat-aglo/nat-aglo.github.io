@@ -102,7 +102,7 @@ export class InputManager {
     if (this.keys.right) rawX += 1;
     if (this.keys.left) rawX -= 1;
     if (this.keys.down) rawY += 1;
-    if (this.keys.up) rawY += 1;
+    if (this.keys.up) rawY -= 1;
 
     return normalizeVector(rawX, rawY);
   }

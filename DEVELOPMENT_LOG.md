@@ -158,3 +158,21 @@ Implemented Stage 3 neighborhood integration on branch `feature/neighborhood-int
   - Retained all legacy tests to verify backwards-compatibility of the AABB overlap math.
   - Added 6 new neighborhood integration tests covering 1280×720 world bounds, open pedestrian street walking, facade blocking, shop door step-in, canvas clamping, and lower curb boundary.
 - **HTTP Preview**: Verified active server on `http://localhost:8000`. Background image and sprites return `HTTP 200 OK`.
+
+---
+
+## Entry: 2026-11-29 — Stage 3 Upward Movement Regression Correction
+
+### Root Cause and Correction
+- **Observed issue**: `ArrowUp` and `KeyW` could not move Miffy toward the storefronts from open street positions.
+- **Confirmed cause**: In `src/input.js`, the `keys.up` state was converted to `rawY += 1`, which is the canvas down-direction. This made Up input produce positive Y displacement and the `down` facing state.
+- **Correction**: Restored the established Stage 2 convention, `rawY -= 1`, so Up input produces negative Y movement. No collision geometry, rendering, artwork, sprites, responsive CSS, or student algorithms were changed.
+
+### Regression Coverage
+- Added `test/input.test.js` using a lightweight window-event stub to exercise registered keyboard and blur handlers.
+- Tests cover `ArrowUp`/`KeyW` negative Y, `ArrowDown`/`KeyS` positive Y, all four arrow cardinal directions, opposing-key cancellation, key-release reset, window-blur reset, and input-to-player negative-Y displacement with `facing === 'up'`.
+
+### Verification Evidence
+- Command: `npm test`
+- Result: 3 test files passed (`collision`, `input`, and `vector`), 0 failures, 0 skipped, 0 cancelled; duration approximately 139 ms.
+- Browser-level manual verification remains pending user review.
