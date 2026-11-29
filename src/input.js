@@ -29,24 +29,42 @@ export class InputManager {
 
     this.onKeyDown = this.handleKeyDown.bind(this);
     this.onKeyUp = this.handleKeyUp.bind(this);
+    this.onBlur = this.handleBlur.bind(this);
     this.listen();
   }
 
   listen() {
     window.addEventListener('keydown', this.onKeyDown);
     window.addEventListener('keyup', this.onKeyUp);
+    window.addEventListener('blur', this.onBlur);
   }
 
   destroy() {
     window.removeEventListener('keydown', this.onKeyDown);
     window.removeEventListener('keyup', this.onKeyUp);
+    window.removeEventListener('blur', this.onBlur);
+  }
+
+  handleBlur() {
+    // Reset all keys when window loses focus to prevent sticky input
+    this.keys.up = false;
+    this.keys.down = false;
+    this.keys.left = false;
+    this.keys.right = false;
   }
 
   handleKeyDown(event) {
+    // Prevent default browser scrolling behavior for Arrow keys and Space
+    if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(event.code)) {
+      event.preventDefault();
+    }
     this.setKeyState(event.code, true);
   }
 
   handleKeyUp(event) {
+    if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(event.code)) {
+      event.preventDefault();
+    }
     this.setKeyState(event.code, false);
   }
 

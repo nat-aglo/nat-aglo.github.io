@@ -1,44 +1,81 @@
 /**
- * Collision System Scaffolding.
- * Manages world boundaries and static obstacles.
- * 
- * NOTE FOR STUDENT (Task B):
- * The inner AABB overlap check is preserved for your implementation!
+ * Collision System.
+ * Manages world boundaries and static environmental obstacles.
  */
 export class CollisionSystem {
   /**
-   * @param {number} worldWidth World/canvas width
-   * @param {number} worldHeight World/canvas height
+   * @param {number} [worldWidth=1280] World/canvas width
+   * @param {number} [worldHeight=720] World/canvas height
+   * @param {Array<object>} [obstacles=null] Optional custom obstacle array
    */
-  constructor(worldWidth = 800, worldHeight = 600) {
+  constructor(worldWidth = 1280, worldHeight = 720, obstacles = null) {
     this.worldWidth = worldWidth;
     this.worldHeight = worldHeight;
 
-    // Two distinct test obstacle blocks
-    this.obstacles = [
-      { id: 'obs-left', x: 220, y: 200, width: 90, height: 90, label: 'Obstacle A' },
-      { id: 'obs-right', x: 500, y: 320, width: 120, height: 80, label: 'Obstacle B' }
+    if (obstacles !== null) {
+      this.obstacles = obstacles;
+    } else {
+      // Default Stage 3 Neighborhood Obstacles for 1280x720 environment
+      this.obstacles = this.createNeighborhoodObstacles(worldWidth, worldHeight);
+    }
+  }
+
+  /**
+   * Constructs solid environmental collision rectangles based on the neighborhood artwork.
+   * In 1280x720 logical coordinates:
+   * - Upper facades and roofline form a solid barrier (y < 425)
+   * - 5 generous doorway recesses (width ~90px) allow natural step-up access to each shop (y ~425..455)
+   * - Lower boundary aligns with the visible street pavement curb (y = 675)
+   * - Planters sit flush under window facades without obstructing horizontal pedestrian traversal
+   * 
+   * @param {number} width 
+   * @param {number} height 
+   * @returns {Array<object>}
+   */
+  createNeighborhoodObstacles(width, height) {
+    const wallY = 455;
+    const doorY = 425;
+
+    return [
+      // 1. Sky & Roofs / Upper Facades (solid top block above door level)
+      { id: 'upper-roofs', x: 0, y: 0, width: width, height: doorY, label: 'Upper Facades' },
+
+      // 2. Facade segments between the 5 shop doorways (y: doorY to wallY)
+      // Left border to Cafe door (x: 0..85)
+      { id: 'wall-cafe-left', x: 0, y: doorY, width: 85, height: wallY - doorY, label: 'Cafe Wall Left' },
+      // Cafe door: x = 85..175 (width = 90px, open up to doorY)
+      // Between Cafe and Bookstore (x: 175..340)
+      { id: 'wall-cafe-bookstore', x: 175, y: doorY, width: 165, height: wallY - doorY, label: 'Cafe-Bookstore Wall' },
+      // Bookstore door: x = 340..430 (width = 90px, open up to doorY)
+      // Between Bookstore and Stationery/Toy Shop (x: 430..595)
+      { id: 'wall-bookstore-toy', x: 430, y: doorY, width: 165, height: wallY - doorY, label: 'Bookstore-Toy Wall' },
+      // Stationery & Toy Shop door: x = 595..685 (width = 90px, open up to doorY)
+      // Between Stationery/Toy Shop and Convenience Store (x: 685..850)
+      { id: 'wall-toy-convenience', x: 685, y: doorY, width: 165, height: wallY - doorY, label: 'Toy-Convenience Wall' },
+      // Convenience Store door: x = 850..940 (width = 90px, open up to doorY)
+      // Between Convenience Store and Flower Shop (x: 940..1105)
+      { id: 'wall-convenience-flower', x: 940, y: doorY, width: 165, height: wallY - doorY, label: 'Convenience-Flower Wall' },
+      // Flower Shop door: x = 1105..1195 (width = 90px, open up to doorY)
+      // Flower Shop right border (x: 1195..1280)
+      { id: 'wall-flower-right', x: 1195, y: doorY, width: 85, height: wallY - doorY, label: 'Flower Wall Right' },
+
+      // 3. Lower street curb boundary (matching the bottom pavement edge in the artwork)
+      { id: 'street-bottom', x: 0, y: 675, width: width, height: height - 675, label: 'Street Bottom' },
+
+      // 4. Ground decorative street props (flush against building facades under windows)
+      { id: 'planter-cafe', x: 200, y: 440, width: 45, height: 16, label: 'Cafe Planter' },
+      { id: 'planter-flower', x: 1040, y: 440, width: 55, height: 16, label: 'Flower Cart' }
     ];
   }
 
   /**
-   * =========================================================================
-   * STUDENT TASK B: Axis-Aligned Bounding Box (AABB) Overlap Check
-   * =========================================================================
-   * Determine if two rectangles rectA and rectB overlap.
-   * 
-   * A rectangle has: { x, y, width, height }
-   * 
-   * Formula reference:
-   * Two boxes overlap if they intersect on BOTH the X-axis and Y-axis:
-   * (A.x < B.x + B.width) && (A.x + A.width > B.x) &&
-   * (A.y < B.y + B.height) && (A.y + A.height > B.y)
+   * Axis-Aligned Bounding Box (AABB) Overlap Check.
+   * Derived and implemented in Student Task B.
    * 
    * @param {{ x: number, y: number, width: number, height: number }} rectA
    * @param {{ x: number, y: number, width: number, height: number }} rectB
    * @returns {boolean} True if overlapping, false otherwise
    */
-
   checkAABBOverlap(rectA, rectB) {
     const overlapX = (rectB.x < rectA.x + rectA.width) && (rectA.x < rectB.x + rectB.width);
     const overlapY = (rectB.y < rectA.y + rectA.height) && (rectA.y < rectB.y + rectB.height);

@@ -126,3 +126,53 @@ Implemented Task C on branch `feature/directional-sprites`: extracted the 4 stan
 - **Automated Tests**: Executed `npm test`. All 16 individual test cases (12 collision, 4 vector normalization) passed with 0 failures.
 - **HTTP Server**: Local server active at `http://localhost:8000`. All 4 sprite endpoints verified returning `HTTP 200 OK`.
 - **Git State**: Feature work contained on `feature/directional-sprites`.
+
+
+---
+
+## Entry: 2026-11-28 — Stage 3: Neighborhood Integration Implementation
+
+### 1. Objectives & Summary
+Implemented Stage 3 neighborhood integration on branch `feature/neighborhood-integration`. Replaced the prototype grid and pink blocks with the full 16:9 Korean urban pedestrian street (`neighborhood-morning-v1.png`) rendered onto a fixed 1280×720 logical canvas with responsive CSS letterbox scaling. Miffy's proportions were adjusted to 42×72 logical pixels (height ~72px), preserving her approved appearance, physics, 4-direction controls, and wall sliding.
+
+### 2. Architectural Updates
+- **Fixed Single-Screen Viewport**: Clean 16:9 canvas ($1280 \times 720$), preventing letterbox bars inside the game area and displaying the entire 5-storefront neighborhood without cropping or distortion.
+- **Asset Preloading (`src/main.js`)**: Asynchronous `preloadAssets()` preloads all 4 directional Miffy sprites and the 3.3MB `neighborhood-morning-v1.png` background before starting the game loop.
+- **Proportional Scaling & Spawn**:
+  - Miffy dimensions: `width = 42px`, `height = 72px` (matching storefront doorway scales).
+  - Spawn position: Centered in front of the central Stationery & Toy Shop (`x: 620, y: 510`, facing `'down'`).
+- **Environmental Collision System (`src/collision.js`)**:
+  - Preserved the student's verified `checkAABBOverlap` logic.
+  - Configured 1280×720 world bounds and mapped collision geometry directly to the artwork:
+    - Upper facade and roofline solid barrier (`y < 425`).
+    - Recessed doorway entrances for all 5 storefronts (allowing entry step-up to `y: 425..455`).
+    - Lower pavement boundary (`y > 640`).
+    - Ground planters / furniture props.
+- **Collision Debug Overlay (`src/renderer.js` & `index.html`)**:
+  - Added optional toggleable collision overlay (disabled by default) displaying environmental obstacle boundaries in semi-transparent red and Miffy's hitbox in green.
+  - Toggleable via button in the HUD or keyboard shortcut (`KeyC`).
+
+### 3. Automated Verification Evidence
+- **Test Command**: `npm test` (`node --test test/**/*.test.js`)
+- **Results**: 22 individual test cases passed (23 Node test entities across 5 suites), **0 failures** (duration: ~101 ms).
+  - Retained all legacy tests to verify backwards-compatibility of the AABB overlap math.
+  - Added 6 new neighborhood integration tests covering 1280×720 world bounds, open pedestrian street walking, facade blocking, shop door step-in, canvas clamping, and lower curb boundary.
+- **HTTP Preview**: Verified active server on `http://localhost:8000`. Background image and sprites return `HTTP 200 OK`.
+
+---
+
+## Entry: 2026-11-29 — Stage 3 Upward Movement Regression Correction
+
+### Root Cause and Correction
+- **Observed issue**: `ArrowUp` and `KeyW` could not move Miffy toward the storefronts from open street positions.
+- **Confirmed cause**: In `src/input.js`, the `keys.up` state was converted to `rawY += 1`, which is the canvas down-direction. This made Up input produce positive Y displacement and the `down` facing state.
+- **Correction**: Restored the established Stage 2 convention, `rawY -= 1`, so Up input produces negative Y movement. No collision geometry, rendering, artwork, sprites, responsive CSS, or student algorithms were changed.
+
+### Regression Coverage
+- Added `test/input.test.js` using a lightweight window-event stub to exercise registered keyboard and blur handlers.
+- Tests cover `ArrowUp`/`KeyW` negative Y, `ArrowDown`/`KeyS` positive Y, all four arrow cardinal directions, opposing-key cancellation, key-release reset, window-blur reset, and input-to-player negative-Y displacement with `facing === 'up'`.
+
+### Verification Evidence
+- Command: `npm test`
+- Result: 3 test files passed (`collision`, `input`, and `vector`), 0 failures, 0 skipped, 0 cancelled; duration approximately 139 ms.
+- Browser-level manual verification remains pending user review.
