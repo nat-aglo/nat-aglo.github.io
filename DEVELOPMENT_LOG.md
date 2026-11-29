@@ -176,3 +176,59 @@ Implemented Stage 3 neighborhood integration on branch `feature/neighborhood-int
 - Command: `npm test`
 - Result: 3 test files passed (`collision`, `input`, and `vector`), 0 failures, 0 skipped, 0 cancelled; duration approximately 139 ms.
 - Browser-level manual verification remains pending user review.
+
+---
+
+## Entry: 2026-11-29 — Stage 4: Five Interactive Storefronts & CV Collection System
+
+### 1. Objectives & Summary
+Implemented Stage 4 on feature branch `feature/cv-interactions` (baseline `733200c`). Created the five interactive storefront interaction zones along the Ikseon-dong pedestrian street, contextual interaction prompts, an accessible Korean stationery paper-style modal dialog, duplicate-safe fragment collection, an expandable "My CV · 0/5" progress panel, and celebration detection upon collecting all 5 fragments.
+
+### 2. Storefront to CV Section Mapping
+- **Café (☕)**: *About Me* — Natalia Agredo López's profile summary, institutional background in Data Science at ITAM, contact channels, and direct profile links (GitHub, LinkedIn, Full PDF CV).
+- **Bookstore (📖)**: *Education* — B.S. in Data Science at ITAM, 7th semester, cumulative GPA 8.66/10, and Fondo Miguel Mancera (FMM) scholarship distinction.
+- **Stationery & Toy Shop (🧸)**: *Projects* — 2D Interactive CV Game and software repository portfolio, with editable hooks for future project additions.
+- **Convenience Store (🧺)**: *Technical Skills* — Programming languages (Python, Java), CRM & databases (Blackbaud eTapestry), data processing & quality control, languages (Spanish native, English B2), and professional strengths.
+- **Flower Shop (🌸)**: *Experience & Achievements* — Career Services Assistant (ITAM), Fundraising Office Assistant (ITAM), and academic distinctions.
+
+### 3. Architecture & Modular ES6 Design
+- **Separate Editable CV Data Module (`src/cvData.js`)**:
+  - Isolates all personal and professional credentials from engine logic.
+  - Strictly derived from verified repository documents (`documents/cv.pdf`). Zero qualifications were fabricated.
+  - Formatted for easy editing and extension by the student as new projects and achievements are added.
+- **CV State & Proximity Manager (`src/cvManager.js`)**:
+  - `checkProximity(player, storefront)`: Evaluates entrance bounding boxes and Euclidean distance for natural, forgiving doorway interaction triggers.
+  - `findNearbyStorefront(player)`: Returns the currently approached storefront.
+  - `collect(id)` & `isCollected(id)`: Maintains collection state using a `Set<string>`. Enforces duplicate prevention (re-collecting returns `false` and does not increment count).
+  - `getProgress()`: Returns `{ collectedCount, totalCount, isComplete, collectedIds }`.
+  - Observer pattern via `onChange(callback)` to synchronize UI state.
+- **Stationery Paper UI & Overlays (`src/cvUI.js`)**:
+  - Contextual floating prompt: Displays `[E] Visit <Shop> · <Section>` (or `[E] Read ... (✓ Collected)`) when Miffy is near an entrance. Accessible via keyboard `E` or click/touch.
+  - Paper-Style Modal Dialog: Warm ivory cream paper (`#fdfbf7`), delicate washi tape top header, shop pictogram, section badges, structured typography, "✨ Collect Fragment" button, and "Close (Esc)" button.
+  - Modal Navigation & Paused Movement: Pressing `Escape` or clicking the close button dismisses the modal. Character physics and input are automatically paused while a modal is open.
+  - Collapsible Progress Panel (`#cvProgressPanel`): Displays `📋 My CV · X/5` with a pastel progress bar, individual storefront status indicators, reopen buttons for previously collected fragments, and direct shortcuts to external profiles and the PDF CV.
+  - Completion Celebration Toast (`#completionBanner`): Prominently acknowledges 5/5 collection with full PDF CV access.
+- **Input Manager Enhancements (`src/input.js`)**:
+  - Added `pause()` and `resume()` methods to silence movement vectors (`{ x: 0, y: 0 }`) and clear sticky key states during modal display.
+  - Added environment check (`typeof window !== 'undefined'`) to ensure clean execution in both browser and headless Node.js test runners.
+  - Preserved all existing Stage 2 and Stage 3 directional mappings, opposing-key cancellations, and vector normalizations.
+- **Visual Styling (`style.css`)**:
+  - Styled with cozy Korean stationery planner aesthetics (warm ivory paper, dusty rose pink accents, sage green highlights, soft brown borders).
+  - Preserved the fixed 1280×720 logical canvas, neighborhood artwork, and directional Miffy sprites.
+
+### 4. Critical Regression Prevention
+- Existing AABB collision detection in `src/collision.js` and all environmental boundaries were kept 100% intact.
+- Character sprite rendering in `src/renderer.js` remains unchanged.
+- All 29 existing unit tests across collision, input, and vector suites continue passing.
+
+### 5. Automated & Browser Verification Evidence
+- **Automated Unit Tests**:
+  - Command: `npm test` (`node --test test/**/*.test.js`)
+  - Results: **40 passing tests across 12 suites, 0 failures** (29 legacy + 11 new CV interaction tests).
+  - Added `test/cvInteractions.test.js` covering storefront metadata, proximity detection at each doorway, out-of-range detection, 0/5 initialization, collection state updates, duplicate collection prevention, fragment reopening, completion detection (5/5), and input pause behavior.
+- **Browser & Visual Preview**:
+  - Local HTTP server active at `http://localhost:8000/`.
+  - Tested in Firefox headless: captured and inspected full-resolution snapshots verifying doorway contextual prompts, paper-style modal popups, 2/5 progress panel expansion, and 5/5 completion banners.
+
+### 6. Missing CV Content & Known Notes
+- **Projects Section**: `documents/cv.pdf` does not contain a dedicated projects section. The verified 2D interactive CV game and general GitHub profile (`https://github.com/nat-aglo`) were added as verified baseline projects. Further course or personal data science projects can be populated in `src/cvData.js`.

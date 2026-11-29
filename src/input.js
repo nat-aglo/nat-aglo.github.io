@@ -26,6 +26,7 @@ export class InputManager {
       left: false,
       right: false
     };
+    this.isPaused = false;
 
     this.onKeyDown = this.handleKeyDown.bind(this);
     this.onKeyUp = this.handleKeyUp.bind(this);
@@ -33,16 +34,43 @@ export class InputManager {
     this.listen();
   }
 
+  /**
+   * Pauses input processing (e.g. while an interactive modal is open)
+   * and clears active key states to prevent stuck movement.
+   */
+  pause() {
+    this.isPaused = true;
+    this.keys.up = false;
+    this.keys.down = false;
+    this.keys.left = false;
+    this.keys.right = false;
+  }
+
+  /**
+   * Resumes input processing and clears residual keys.
+   */
+  resume() {
+    this.isPaused = false;
+    this.keys.up = false;
+    this.keys.down = false;
+    this.keys.left = false;
+    this.keys.right = false;
+  }
+
   listen() {
-    window.addEventListener('keydown', this.onKeyDown);
-    window.addEventListener('keyup', this.onKeyUp);
-    window.addEventListener('blur', this.onBlur);
+    if (typeof window !== 'undefined') {
+      window.addEventListener('keydown', this.onKeyDown);
+      window.addEventListener('keyup', this.onKeyUp);
+      window.addEventListener('blur', this.onBlur);
+    }
   }
 
   destroy() {
-    window.removeEventListener('keydown', this.onKeyDown);
-    window.removeEventListener('keyup', this.onKeyUp);
-    window.removeEventListener('blur', this.onBlur);
+    if (typeof window !== 'undefined') {
+      window.removeEventListener('keydown', this.onKeyDown);
+      window.removeEventListener('keyup', this.onKeyUp);
+      window.removeEventListener('blur', this.onBlur);
+    }
   }
 
   handleBlur() {
@@ -93,9 +121,14 @@ export class InputManager {
 
   /**
    * Computes the current normalized movement vector based on active keys.
+   * Returns a zero vector if input is currently paused.
    * @returns {{ x: number, y: number }}
    */
   getDirection() {
+    if (this.isPaused) {
+      return { x: 0, y: 0 };
+    }
+
     let rawX = 0;
     let rawY = 0;
 
