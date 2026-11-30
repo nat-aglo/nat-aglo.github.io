@@ -25,7 +25,7 @@ export class CollisionSystem {
    * In 1280x720 logical coordinates:
    * - Upper facades and roofline form a solid barrier (y < 425)
    * - 5 generous doorway recesses (width ~90px) allow natural step-up access to each shop (y ~425..455)
-   * - Lower boundary aligns with the visible street pavement curb (y = 675)
+   * - Lower boundary begins at y = 592, limiting Miffy's 72px hitbox to y = 520
    * - Planters sit flush under window facades without obstructing horizontal pedestrian traversal
    * 
    * @param {number} width 
@@ -59,8 +59,8 @@ export class CollisionSystem {
       // Flower Shop right border (x: 1195..1280)
       { id: 'wall-flower-right', x: 1195, y: doorY, width: 85, height: wallY - doorY, label: 'Flower Wall Right' },
 
-      // 3. Lower street curb boundary (matching the bottom pavement edge in the artwork)
-      { id: 'street-bottom', x: 0, y: 675, width: width, height: height - 675, label: 'Street Bottom' },
+      // 3. Lower street curb boundary. At y=592, it caps a 72px-tall player at y=520.
+      { id: 'street-bottom', x: 0, y: 592, width: width, height: height - 592, label: 'Street Bottom' },
 
       // 4. Ground decorative street props (flush against building facades under windows)
       { id: 'planter-cafe', x: 200, y: 440, width: 45, height: 16, label: 'Cafe Planter' },

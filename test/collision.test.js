@@ -152,10 +152,10 @@ describe('Student Task B: AABB Collision Detection Tests', () => {
       assert.equal(player.x, 1240); // Movement blocked because proposedX + width > 1280
     });
 
-    it('blocks Miffy from walking below the lower street curb boundary (y > 675)', () => {
-      const player = { x: 620, y: 620, width: 42, height: 72 };
-      neighborhoodCollision.resolveMovement(player, 0, 80); // 620 + 72 + 80 = 772, intersects street-bottom (y: 675)
-      assert.equal(player.y, 620); // Blocked
+    it('caps Miffy at y = 520 using the lower street curb boundary', () => {
+      const player = { x: 620, y: 520, width: 42, height: 72 };
+      neighborhoodCollision.resolveMovement(player, 0, 1); // 520 + 72 + 1 overlaps street-bottom (y: 592)
+      assert.equal(player.y, 520);
     });
   });
 });
