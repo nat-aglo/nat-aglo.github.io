@@ -232,3 +232,80 @@ Implemented Stage 4 on feature branch `feature/cv-interactions` (baseline `73320
 
 ### 6. Missing CV Content & Known Notes
 - **Projects Section**: `documents/cv.pdf` does not contain a dedicated projects section. The verified 2D interactive CV game and general GitHub profile (`https://github.com/nat-aglo`) were added as verified baseline projects. Further course or personal data science projects can be populated in `src/cvData.js`.
+
+---
+
+## Entry: 2026-11-30 — Development-Only Collision Geometry Editor (?debug=1)
+
+### 1. Objectives & Summary
+Implemented a lightweight, modular development-only collision geometry editor for the 1280×720 neighborhood canvas on branch `experiment/collision-editor`. The editor empowers developers to manually define, select, move, resize, delete, preview, and export custom solid AABB collision rectangles corresponding to environmental outlines directly within the browser.
+
+### 2. Implemented Features & Architecture
+- **URL Parameter Activation (`?debug=1`)**:
+  - The editor is completely disabled by default for end users and only mounts when the `?debug=1` query parameter is present in the URL.
+  - Zero performance overhead or visual impact on standard portfolio gameplay.
+- **Logical Coordinate Conversion (`src/collisionEditor.js`)**:
+  - Function `clientToCanvasCoords(clientX, clientY, canvas)` converts browser pointer client coordinates into exact logical canvas coordinates (1280×720) using `canvas.getBoundingClientRect()`.
+  - Resilient against responsive CSS scaling, viewport letterboxing, and browser zoom levels.
+- **Dual Mode System (`Edit Mode` vs `Gameplay Mode`)**:
+  - **Edit Mode (Default in Debug)**: Pauses player input movement (`InputManager.pause()`), enables crosshair, live mouse coordinates pill, drag-to-draw, click-to-select, drag-to-move, handle-drag-to-resize, nudge arrows, and delete.
+  - **Gameplay Mode**: Unpauses player input movement (`InputManager.resume()`) to allow Miffy to stroll and test newly drawn solid obstacles with full AABB collision and wall-sliding.
+  - Instant toggle via toolbar button or `[Tab]` shortcut.
+- **Toggleable Coordinate Grid & Crosshair**:
+  - Grid lines drawn every 20 logical pixels (subtle) with major lines every 100 logical pixels.
+  - X and Y axis labels drawn every 100 pixels along canvas edges.
+  - Toggleable via toolbar button or `[G]` hotkey.
+  - Dynamic crosshair and coordinate badge following mouse in Edit Mode.
+- **Distinct Visual Styling & Four-Color Legend**:
+  - **Existing Base Obstacles**: Semi-transparent red/pink (`rgba(255, 65, 108, 0.22)`, stroke `#ff416c`).
+  - **New Custom Obstacles**: Vibrant sky cyan (`rgba(0, 210, 255, 0.30)`, stroke `#00d2ff`), highlighted in golden yellow (`#ffea00`) with 8 resize handles when selected.
+  - **Storefront Interaction Zones**: Lavender/purple (`rgba(189, 147, 249, 0.20)`, stroke `#bd93f9`).
+  - **Player Hitbox**: Bright emerald green outline (`#00ff88`, `rgba(0, 255, 136, 0.18)`).
+- **Interactive Rectangle Editing & Numerical Inspector**:
+  - Click-and-drag drawing with live dashed preview.
+  - Selection with 8 resize handles (`nw`, `n`, `ne`, `e`, `se`, `s`, `sw`, `w`).
+  - Dimension badges rendered directly over each rectangle: `[id]: x, y (w×h)`.
+  - Toolbar inspector panel providing live number inputs for X, Y, Width, and Height for fine-tuning.
+  - Keyboard arrow key nudging (1px step, Shift+Arrow 10px step) and `[Delete]`/`[Backspace]` removal.
+- **Solid AABB Previewing with Miffy**:
+  - Synced to `CollisionSystem.setCustomObstacles()` and resolved in `CollisionSystem.resolveMovement()`.
+  - Tested with full multi-axis wall sliding.
+- **JavaScript-Compatible JSON Export**:
+  - Toolbar button opens formatted modal dialog with ready-to-copy JSON array.
+  - Copies to clipboard and logs to browser console.
+
+### 3. Verification & Automated Test Suite
+- Command: `npm test` (`node --test test/**/*.test.js`)
+- Result: **62 passing tests across 17 suites, 0 failures** (41 legacy + 21 new collision editor tests in `test/collisionEditor.test.js`).
+- Preserved existing collision geometry (including upper roofs, doorway recesses, and maximum player Y cap at 520).
+
+---
+
+## Entry: 2026-11-30 — Integration of Calibrated Facade Obstacles
+
+### 1. Summary
+Integrated the 6 user-calibrated obstacle rectangles exported from the collision editor into the permanent environment collision geometry in `src/collision.js`, replacing placeholder facade coordinates with pixel-perfect boundaries.
+
+### 2. Geometry Details & Doorway Openings
+- **Upper Roofs**: `x: 0, y: 0, width: 1280, height: 422` (solid barrier above door height).
+- **Cafe Left Wall**: `x: 0, y: 424, w: 91, h: 29`
+- **Cafe & Bookstore Wall**: `x: 146, y: 424, w: 212, h: 32` (Cafe Door opening: `X: 91..146`, width 55px, center 118)
+- **Bookstore & Toy Shop Wall**: `x: 412, y: 422, w: 245, h: 33` (Bookstore Door opening: `X: 358..412`, width 54px, center 385)
+- **Toy Shop & Convenience Wall**: `x: 708, y: 424, w: 140, h: 30` (Toy Shop Door opening: `X: 657..708`, width 51px, center 682)
+- **Convenience & Flower Wall**: `x: 897, y: 423, w: 218, h: 32` (Convenience Door opening: `X: 848..897`, width 49px, center 872)
+- **Flower Shop Right Wall**: `x: 1164, y: 422, w: 116, h: 33` (Flower Shop Door opening: `X: 1115..1164`, width 49px, center 1140)
+
+### 3. Storefront Interaction Alignment
+- Synchronized storefront entrance coordinates in `src/cvData.js` to match doorway centers:
+  - Cafe: `X = 118` (bounds: `80..155`)
+  - Bookstore: `X = 385` (bounds: `350..420`)
+  - Stationery & Toy: `X = 682` (bounds: `650..715`)
+  - Convenience: `X = 872` (bounds: `840..905`)
+  - Flower: `X = 1140` (bounds: `1105..1175`)
+- Aligned doorway traversal test in `test/collision.test.js` and proximity detection in `test/cvInteractions.test.js`.
+
+### 4. Verification Evidence
+- Command: `npm test`
+- Result: **62 passing tests across 17 suites, 0 failures**.
+
+

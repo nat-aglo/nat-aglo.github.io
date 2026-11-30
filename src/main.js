@@ -5,6 +5,7 @@ import { CollisionSystem } from './collision.js';
 import { CanvasRenderer } from './renderer.js';
 import { CVManager } from './cvManager.js';
 import { CVUI } from './cvUI.js';
+import { CollisionEditor } from './collisionEditor.js';
 
 /**
  * Preloads all 4 directional sprites and the neighborhood background image.
@@ -122,9 +123,25 @@ async function bootstrap() {
   const loop = new GameLoop(update, render);
   loop.start();
 
-  // Support direct URL query parameters for deep-linking and visual testing
-  // e.g. ?open=stationery, ?expand=progress, ?collected=cafe,flower
+  // Support direct URL query parameters for deep-linking, testing, and dev tools
+  // e.g. ?debug=1 (Collision Editor), ?open=stationery, ?expand=progress, ?collected=cafe,flower
   const urlParams = new URLSearchParams(window.location.search);
+
+  // Initialize development-only Collision Geometry Editor if ?debug=1 is set
+  let collisionEditor = null;
+  if (urlParams.get('debug') === '1') {
+    collisionEditor = new CollisionEditor({
+      canvas,
+      collisionSystem: collision,
+      inputManager: input,
+      storefronts: cvManager.storefronts,
+      container: canvas.parentElement
+    });
+    collisionEditor.init();
+    renderer.setEditor(collisionEditor);
+    console.log('🛠️ Collision Geometry Editor enabled (?debug=1). Press Tab to switch between Edit and Gameplay modes.');
+  }
+
   const collectedParam = urlParams.get('collected');
   if (collectedParam) {
     collectedParam.split(',').forEach(id => cvManager.collect(id.trim()));

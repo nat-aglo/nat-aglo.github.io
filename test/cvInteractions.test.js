@@ -51,11 +51,11 @@ describe('CV Interactions and Storefront System', () => {
 
     it('detects proximity when Miffy is in front of each entrance', () => {
       const entranceCenters = [
-        { id: 'cafe', x: 130 },
+        { id: 'cafe', x: 118 },
         { id: 'bookstore', x: 385 },
-        { id: 'stationery', x: 640 },
-        { id: 'convenience', x: 895 },
-        { id: 'flower', x: 1150 }
+        { id: 'stationery', x: 682 },
+        { id: 'convenience', x: 872 },
+        { id: 'flower', x: 1140 }
       ];
 
       for (const { id, x } of entranceCenters) {

@@ -14,6 +14,15 @@ export class CanvasRenderer {
     this.sprites = sprites || {};
     this.background = background || null;
     this.showCollisionDebug = false; // Optional collision debug overlay, disabled by default
+    this.editor = null; // Optional CollisionEditor instance
+  }
+
+  /**
+   * Attaches or detaches the collision editor.
+   * @param {object|null} editor
+   */
+  setEditor(editor) {
+    this.editor = editor;
   }
 
   /**
@@ -58,13 +67,18 @@ export class CanvasRenderer {
       ctx.fillRect(0, 0, canvas.width, canvas.height);
     }
 
-    // 2. Optional collision-debug overlay (disabled by default)
-    if (this.showCollisionDebug) {
+    // 2. Base collision-debug overlay (when editor is not active)
+    if (!this.editor && this.showCollisionDebug) {
       this.drawCollisionDebug(ctx, obstacles, player);
     }
 
     // 3. Draw character with approved appearance
     this.drawRabbit(ctx, player);
+
+    // 4. Collision editor overlay (when active via ?debug=1)
+    if (this.editor) {
+      this.editor.render(ctx, player, obstacles);
+    }
   }
 
   /**
