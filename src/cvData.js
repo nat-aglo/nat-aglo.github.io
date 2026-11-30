@@ -13,10 +13,10 @@ export const STOREFRONTS = [
     section: 'About Me',
     pictogram: '☕',
     entrance: {
-      x: 130,
+      x: 118,
       y: 440,
       radius: 65,
-      bounds: { minX: 75, maxX: 185, minY: 420, maxY: 515 }
+      bounds: { minX: 80, maxX: 155, minY: 420, maxY: 515 }
     },
     title: 'Natalia Agredo López',
     subtitle: 'Data Science Student · ITAM',
@@ -44,7 +44,7 @@ export const STOREFRONTS = [
       x: 385,
       y: 440,
       radius: 65,
-      bounds: { minX: 330, maxX: 440, minY: 420, maxY: 515 }
+      bounds: { minX: 350, maxX: 420, minY: 420, maxY: 515 }
     },
     title: 'Academic Education & Honors',
     subtitle: 'Instituto Tecnológico Autónomo de México (ITAM)',
@@ -68,10 +68,10 @@ export const STOREFRONTS = [
     section: 'Projects',
     pictogram: '🧸',
     entrance: {
-      x: 640,
+      x: 682,
       y: 440,
       radius: 65,
-      bounds: { minX: 585, maxX: 695, minY: 420, maxY: 515 }
+      bounds: { minX: 650, maxX: 715, minY: 420, maxY: 515 }
     },
     title: 'Technical Projects & Portfolio',
     subtitle: 'Data Science & Interactive Web Development',
@@ -99,10 +99,10 @@ export const STOREFRONTS = [
     section: 'Technical Skills',
     pictogram: '🧺',
     entrance: {
-      x: 895,
+      x: 872,
       y: 440,
       radius: 65,
-      bounds: { minX: 840, maxX: 950, minY: 420, maxY: 515 }
+      bounds: { minX: 840, maxX: 905, minY: 420, maxY: 515 }
     },
     title: 'Technical Skills & Tooling',
     subtitle: 'Programming, Data Systems & Professional Competencies',
@@ -143,10 +143,10 @@ export const STOREFRONTS = [
     section: 'Experience & Achievements',
     pictogram: '🌸',
     entrance: {
-      x: 1150,
+      x: 1140,
       y: 440,
       radius: 65,
-      bounds: { minX: 1095, maxX: 1205, minY: 420, maxY: 515 }
+      bounds: { minX: 1105, maxX: 1175, minY: 420, maxY: 515 }
     },
     title: 'Professional Experience & Achievements',
     subtitle: 'Institutional Support & Database Administration at ITAM',

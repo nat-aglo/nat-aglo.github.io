@@ -232,3 +232,34 @@ Implemented Stage 4 on feature branch `feature/cv-interactions` (baseline `73320
 
 ### 6. Missing CV Content & Known Notes
 - **Projects Section**: `documents/cv.pdf` does not contain a dedicated projects section. The verified 2D interactive CV game and general GitHub profile (`https://github.com/nat-aglo`) were added as verified baseline projects. Further course or personal data science projects can be populated in `src/cvData.js`.
+
+---
+
+## Entry: 2026-11-30 — Integration of Calibrated Facade Collision Geometry
+
+### 1. Summary
+Transferred and froze the approved permanent collision geometry calibrated via the collision editor into `feature/welcome-and-rewards`. Replaced placeholder facade segments in `src/collision.js` with pixel-perfect solid AABB obstacles corresponding to the environmental background artwork.
+
+### 2. Geometry Details & Doorway Openings
+- **Upper Roofs**: `x: 0, y: 0, width: 1280, height: 422` (solid top block above door opening level).
+- **Cafe Left Wall**: `x: 0, y: 424, width: 91, height: 29`
+- **Cafe & Bookstore Wall**: `x: 146, y: 424, width: 212, height: 32` (Cafe Doorway opening: `X: 91..146`, width 55px, center `118`)
+- **Bookstore & Toy Shop Wall**: `x: 412, y: 422, width: 245, height: 33` (Bookstore Doorway opening: `X: 358..412`, width 54px, center `385`)
+- **Toy Shop & Convenience Wall**: `x: 708, y: 424, width: 140, height: 30` (Toy Shop Doorway opening: `X: 657..708`, width 51px, center `682`)
+- **Convenience & Flower Wall**: `x: 897, y: 423, width: 218, height: 32` (Convenience Doorway opening: `X: 848..897`, width 49px, center `872`)
+- **Flower Shop Right Wall**: `x: 1164, y: 422, width: 116, height: 33` (Flower Shop Doorway opening: `X: 1115..1164`, width 49px, center `1140`)
+- **Lower Curb**: `x: 0, y: 592, width: 1280, height: 128` (caps Miffy at `y = 520`).
+
+### 3. Storefront Interaction Zones Alignment
+- Updated storefront entrance coordinates and interaction zones in `src/cvData.js`:
+  - Cafe: `X = 118` (bounds: `80..155`)
+  - Bookstore: `X = 385` (bounds: `350..420`)
+  - Stationery & Toy: `X = 682` (bounds: `650..715`)
+  - Convenience: `X = 872` (bounds: `840..905`)
+  - Flower: `X = 1140` (bounds: `1105..1175`)
+- Aligned doorway step-up regression assertions in `test/collision.test.js` and proximity detection in `test/cvInteractions.test.js`.
+
+### 4. Verification Evidence
+- Command: `npm test`
+- Results: **41 passing tests across 12 suites, 0 failures** (preserving all existing regression tests).
+
