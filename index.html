@@ -1,34 +1,146 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es-MX">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Natalia Agredo López &mdash; 2D Interactive CV</title>
-  <meta name="description" content="2D Interactive CV and portfolio inspired by Ikseon-dong, Seoul. Explore storefronts and collect CV fragments.">
+  <title>Natalia Agredo López &mdash; CV Interactivo</title>
+  <meta name="description" content="CV interactivo en 2D inspirado en un vecindario de Seúl, para Natalia Agredo López, estudiante de Ciencia de Datos en el ITAM.">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <div class="prototype-container">
+  <!-- 1. Welcome Screen -->
+  <section id="welcomeScreen" class="screen-card-wrapper" aria-label="Pantalla de bienvenida">
+    <div class="stationery-screen-card">
+      <div class="washi-tape"></div>
+      <img
+        src="assets/characters/miffy/miffy-down.png"
+        alt="Miffy dándote la bienvenida"
+        class="welcome-miffy"
+      >
+      <span class="screen-badge">CV Interactivo &bull; Inspirado en Ikseon-dong</span>
+      <h1 class="screen-title">Natalia Agredo López</h1>
+      <p class="screen-subtitle">Licenciatura en Ciencia de Datos (7.º semestre) &bull; ITAM</p>
+      <p class="screen-intro">
+        ¡Bienvenido a mi vecindario! Soy estudiante de Ciencia de Datos en el ITAM y becaria del
+        Fondo Miguel Mancera, con experiencia en atención a estudiantes y procesos administrativos.
+        Recorre la calle para reunir los 5 fragmentos de mi CV, o consúltalo directamente.
+      </p>
+      <div class="screen-actions">
+        <button id="btnExplore" type="button" class="btn-primary">
+          🌸 Modo Interactivo
+        </button>
+        <button id="btnDirectCV" type="button" class="btn-secondary">
+          📄 Acceso directo
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Pre-Adventure Introduction Screen -->
+  <section id="introScreen" class="screen-card-wrapper hidden" aria-label="Instrucciones y modo de uso">
+    <div class="stationery-screen-card intro-screen-card">
+      <div class="washi-tape"></div>
+      <span class="screen-badge">Modo Interactivo</span>
+      <h1 class="screen-title">Instrucciones y modo de uso</h1>
+
+      <div class="intro-content">
+        <p>
+          El diseño de este vecindario está inspirado en dos de mis gustos personales: Miffy, un personaje
+          que me encanta, y la cultura coreana, particularmente los vecindarios tradicionales de casas
+          hanok que podemos encontrar en Seúl, Corea del Sur.
+        </p>
+
+        <p class="intro-list-heading">Para recorrer el vecindario:</p>
+        <ul class="intro-steps-list">
+          <li>Utiliza las teclas <strong>WASD</strong> o las <strong>flechas del teclado</strong> para desplazarte.</li>
+          <li>Acércate a cada establecimiento y presiona <strong>E</strong> para interactuar.</li>
+          <li>Reúne los cinco fragmentos de mi CV, los cuales contienen información sobre mi trayectoria académica, experiencia profesional, habilidades e intereses.</li>
+          <li>Puedes consultar los controles en la parte inferior del juego durante todo el recorrido.</li>
+        </ul>
+
+        <p>
+          Una vez reunidos los cinco fragmentos, podrás acceder a mi CV completo en formato PDF.
+        </p>
+
+        <p>
+          Te invito a recorrer este vecindario y conocer un poco más sobre mí. Si prefieres consultar mi
+          información sin realizar el recorrido, siempre puedes regresar al menú principal y seleccionar
+          «Acceso directo».
+        </p>
+      </div>
+
+      <div class="screen-nav-footer">
+        <button id="btnBackFromIntro" type="button" class="btn-paper-close">
+          &larr; Volver al inicio
+        </button>
+        <button id="btnStartAdventure" type="button" class="btn-primary">
+          Comenzar &rarr;
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Direct CV Access Screen -->
+  <section id="directCvScreen" class="screen-card-wrapper hidden" aria-label="Acceso directo al CV">
+    <div class="stationery-screen-card direct-cv-card">
+      <div class="washi-tape"></div>
+      <span class="screen-badge">Acceso directo &bull; CV y perfiles</span>
+      <h1 class="screen-title">Natalia Agredo López</h1>
+      <p class="screen-subtitle">Estudiante de Ciencia de Datos &bull; ITAM &bull; Promedio 8.66 / 10</p>
+      <p class="screen-intro">
+        Estudiante de Ciencia de Datos en el Instituto Tecnológico Autónomo de México (ITAM),
+        con experiencia en soporte estudiantil, administración de Blackbaud eTapestry y elaboración
+        de reportes institucionales.
+      </p>
+
+      <div class="direct-cv-links">
+        <a href="documents/cv.pdf" target="_blank" rel="noopener noreferrer" class="btn-primary direct-pdf-btn">
+          📄 Abrir CV completo en PDF
+        </a>
+        <div class="external-profile-row">
+          <a href="https://github.com/nat-aglo" target="_blank" rel="noopener noreferrer" class="paper-link-btn">
+            💻 GitHub &rarr;
+          </a>
+          <a href="https://linkedin.com/in/natalia-a-06171441a" target="_blank" rel="noopener noreferrer" class="paper-link-btn">
+            💼 LinkedIn &rarr;
+          </a>
+          <a href="mailto:natalia.agredo@itam.mx" class="paper-link-btn">
+            ✉️ Correo &rarr;
+          </a>
+        </div>
+      </div>
+
+      <div class="screen-nav-footer">
+        <button id="btnBackFromDirect" type="button" class="btn-paper-close">
+          &larr; Volver al inicio
+        </button>
+        <button id="btnExploreFromDirect" type="button" class="btn-secondary">
+          🌸 Modo Interactivo
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Interactive Adventure Screen -->
+  <div id="adventureScreen" class="prototype-container hidden">
     <header class="header">
-      <h1>Natalia Agredo López &mdash; 2D Interactive CV</h1>
-      <p class="subtitle">Ikseon-dong Inspired Pedestrian Street &bull; Stroll and collect all 5 CV fragments</p>
+      <div class="header-text">
+        <h1>Natalia Agredo López &mdash; CV Interactivo</h1>
+        <p class="subtitle">Camina por la calle y reúne los 5 fragmentos para desbloquear el PDF completo</p>
+      </div>
+      <button id="btnBackToWelcome" type="button" class="btn-nav-welcome">
+        &larr; Volver al inicio
+      </button>
     </header>
 
     <main class="canvas-wrapper">
-      <canvas id="gameCanvas" width="1280" height="720"></canvas>
+      <canvas id="gameCanvas" width="1280" height="720" aria-label="Vecindario interactivo con Miffy"></canvas>
     </main>
 
     <footer class="hud-panel">
       <div class="instructions">
-        <span class="badge">Controls</span>
-        <span>Stroll: <strong>WASD / Arrows</strong> &bull; Interact: <strong>[E]</strong> &bull; Close: <strong>[Esc]</strong></span>
-      </div>
-      <div class="hud-actions">
-        <button id="toggleCollisionDebug" type="button" class="debug-btn" title="Toggle visible collision boundaries (Key: C)">Collisions: Hidden</button>
-      </div>
-      <div class="debug-info">
-        <span class="badge">Coordinates</span>
-        <span id="debugCoords">X: 0 | Y: 0 | Facing: down</span>
+        <span class="badge">Controles</span>
+        <span>Moverse: <strong>WASD / Flechas</strong> &bull; Interactuar: <strong>[E]</strong> &bull; Cerrar: <strong>[Esc]</strong></span>
       </div>
     </footer>
   </div>

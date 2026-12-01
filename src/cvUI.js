@@ -58,11 +58,11 @@ export class CVUI {
             <div class="modal-store-info">
               <span class="modal-pictogram" id="modalPictogram">☕</span>
               <div>
-                <h2 id="modalStoreName" class="modal-store-name">Café</h2>
-                <span id="modalSectionBadge" class="modal-section-badge">About Me</span>
+                <h2 id="modalStoreName" class="modal-store-name">Cafetería</h2>
+                <span id="modalSectionBadge" class="modal-section-badge">Sobre mí</span>
               </div>
             </div>
-            <button type="button" class="modal-close-icon-btn" id="modalCloseIconBtn" aria-label="Close modal">&times;</button>
+            <button type="button" class="modal-close-icon-btn" id="modalCloseIconBtn" aria-label="Cerrar ventana">&times;</button>
           </header>
           <div class="modal-body" id="modalBody">
             <!-- Dynamic Content -->
@@ -71,7 +71,7 @@ export class CVUI {
             <div id="modalActionArea">
               <!-- Collect Button or Collected Status -->
             </div>
-            <button type="button" class="btn-paper-close" id="modalCloseFooterBtn">Close (Esc)</button>
+            <button type="button" class="btn-paper-close" id="modalCloseFooterBtn">Cerrar (Esc)</button>
           </footer>
         </div>
       `;
@@ -116,7 +116,8 @@ export class CVUI {
         e.preventDefault();
         this.closeModal();
       } else if (e.code === 'KeyE') {
-        if (!this.isOpen && this.nearbyStorefront) {
+        const isInputActive = !this.inputManager || !this.inputManager.isPaused;
+        if (!this.isOpen && isInputActive && this.nearbyStorefront) {
           e.preventDefault();
           this.openModal(this.nearbyStorefront);
         }
@@ -153,12 +154,13 @@ export class CVUI {
     this.nearbyStorefront = storefront;
     if (storefront) {
       const isCollected = this.cvManager.isCollected(storefront.id);
-      const actionText = isCollected ? 'Read' : 'Visit';
-      const statusBadge = isCollected ? '<span class="prompt-badge-collected">✓ Collected</span>' : '';
+      const sectionLabel = storefront.sectionEs || storefront.section;
+      const actionText = isCollected ? 'Leer' : 'Visitar';
+      const statusBadge = isCollected ? '<span class="prompt-badge-collected">✓ Recolectado</span>' : '';
 
       this.promptEl.innerHTML = `
         <span class="prompt-key">E</span>
-        <span class="prompt-label">${actionText} <strong>${storefront.name}</strong> &bull; ${storefront.section}</span>
+        <span class="prompt-label">${actionText} <strong>${storefront.name}</strong> &bull; ${sectionLabel}</span>
         ${statusBadge}
       `;
       this.promptEl.classList.remove('hidden');
@@ -191,7 +193,7 @@ export class CVUI {
     // Populate header
     this.modalPictogramEl.textContent = storefront.pictogram || '📋';
     this.modalStoreNameEl.textContent = `${storefront.name} (${storefront.koreanName || ''})`;
-    this.modalSectionBadgeEl.textContent = storefront.section;
+    this.modalSectionBadgeEl.textContent = storefront.sectionEs || storefront.section;
 
     // Render body content
     this.modalBodyEl.innerHTML = this.buildFragmentHTML(storefront);
@@ -230,13 +232,13 @@ export class CVUI {
       this.modalActionAreaEl.innerHTML = `
         <div class="collected-status-tag">
           <span class="stamp-icon">🌸</span>
-          <span>Fragment Saved to My CV</span>
+          <span>Fragmento guardado en Mi CV</span>
         </div>
       `;
     } else {
       this.modalActionAreaEl.innerHTML = `
         <button type="button" class="btn-paper-collect" id="modalCollectBtn">
-          ✨ Collect Fragment
+          ✨ Recolectar fragmento
         </button>
       `;
 
@@ -277,7 +279,7 @@ export class CVUI {
           </div>
         </div>
         <div class="external-links-container">
-          <h4 class="links-title">Direct Professional Profiles</h4>
+          <h4 class="links-title">Perfiles profesionales</h4>
           <div class="links-row">
             ${sf.links.map(l => `
               <a href="${l.url}" target="_blank" rel="noopener noreferrer" class="paper-link-btn">
@@ -299,12 +301,12 @@ export class CVUI {
           <div class="stationery-card paper-texture">
             <div class="item-header">
               <h4 class="item-institution">${item.institution}</h4>
-              <span class="item-period">${item.period}</span>
+              <span class="item-period">${item.periodEs || item.period}</span>
             </div>
             <div class="item-degree">${item.degree}</div>
             <div class="gpa-pill">🎯 ${item.gpa}</div>
             <ul class="bullet-list">
-              ${item.distinctions.map(d => `<li>${d}</li>`).join('')}
+              ${(item.distinctionsEs || item.distinctions).map(d => `<li>${d}</li>`).join('')}
             </ul>
           </div>
         `).join('')}
@@ -322,7 +324,7 @@ export class CVUI {
             <div class="stationery-card paper-texture">
               <div class="item-header">
                 <h4 class="project-name">${p.name}</h4>
-                <a href="${p.url}" target="_blank" rel="noopener noreferrer" class="paper-mini-link">Repository &rarr;</a>
+                <a href="${p.url}" target="_blank" rel="noopener noreferrer" class="paper-mini-link">Repositorio &rarr;</a>
               </div>
               <div class="tech-tags">
                 ${p.technologies.map(t => `<span class="tech-tag">${t}</span>`).join('')}
@@ -378,7 +380,7 @@ export class CVUI {
 
           ${sf.honors.map(h => `
             <div class="honor-card paper-texture">
-              <div class="honor-badge">🌟 Academic Honor</div>
+              <div class="honor-badge">🌟 Distinción académica</div>
               <h4 class="honor-title">${h.title}</h4>
               <p class="fragment-text">${h.detail}</p>
             </div>
@@ -387,11 +389,11 @@ export class CVUI {
       `;
     }
 
-    return `<p>Content for ${sf.name}</p>`;
+    return `<p>Contenido de ${sf.name}</p>`;
   }
 
   /**
-   * Renders the collapsible "My CV · X/5" progress panel.
+   * Renders the collapsible "Mi CV · X/5" progress panel.
    * @param {{ collectedCount: number, totalCount: number, isComplete: boolean, collectedIds: string[] }} progress 
    */
   renderProgress(progress) {
@@ -404,10 +406,10 @@ export class CVUI {
       <div class="progress-panel-header" id="progressToggleBtn">
         <div class="panel-header-title">
           <span class="panel-icon">📋</span>
-          <strong>My CV</strong> &bull; <span class="progress-ratio">${collectedCount}/${totalCount}</span>
-          ${isComplete ? '<span class="status-complete-pill">Complete! ✨</span>' : ''}
+          <strong>Mi CV</strong> &bull; <span class="progress-ratio">${collectedCount}/${totalCount}</span>
+          ${isComplete ? '<span class="status-complete-pill">¡Completado! ✨</span>' : ''}
         </div>
-        <button type="button" class="panel-toggle-chevron" aria-label="Toggle CV progress panel">
+        <button type="button" class="panel-toggle-chevron" aria-label="Mostrar u ocultar progreso del CV">
           ${isExpanded ? '▲' : '▼'}
         </button>
       </div>
@@ -420,19 +422,20 @@ export class CVUI {
         <ul class="progress-items-list">
           ${this.cvManager.storefronts.map(sf => {
             const collected = this.cvManager.isCollected(sf.id);
+            const sectionLabel = sf.sectionEs || sf.section;
             return `
               <li class="progress-item ${collected ? 'collected' : 'uncollected'}">
                 <div class="progress-item-info">
                   <span class="item-pictogram">${sf.pictogram}</span>
                   <div class="item-text-group">
                     <div class="item-name">${sf.name}</div>
-                    <div class="item-section">${sf.section}</div>
+                    <div class="item-section">${sectionLabel}</div>
                   </div>
                 </div>
                 <div class="progress-item-action">
                   ${collected
-                    ? `<button type="button" class="btn-reopen-fragment" data-id="${sf.id}">Read 📖</button>`
-                    : '<span class="lock-hint">🔒 Unexplored</span>'
+                    ? `<button type="button" class="btn-reopen-fragment" data-id="${sf.id}">Leer 📖</button>`
+                    : '<span class="lock-hint">🔒 Por explorar</span>'
                   }
                 </div>
               </li>
@@ -441,13 +444,14 @@ export class CVUI {
         </ul>
 
         <div class="progress-panel-footer">
-          <a href="documents/cv.pdf" target="_blank" rel="noopener noreferrer" class="panel-cv-pdf-link">
-            📄 Full PDF CV
-          </a>
-          <a href="https://github.com/nat-aglo" target="_blank" rel="noopener noreferrer" class="panel-social-link" title="GitHub">
+          ${isComplete
+            ? `<a href="documents/cv.pdf" target="_blank" rel="noopener noreferrer" class="panel-cv-pdf-link">📄 Ver CV en PDF</a>`
+            : `<span class="pdf-locked-hint">🔒 Reúne 5/5 para ver el PDF</span>`
+          }
+          <a href="https://github.com/nat-aglo" target="_blank" rel="noopener noreferrer" class="panel-social-link" title="GitHub" aria-label="Perfil de GitHub">
             💻
           </a>
-          <a href="https://linkedin.com/in/natalia-a-06171441a" target="_blank" rel="noopener noreferrer" class="panel-social-link" title="LinkedIn">
+          <a href="https://linkedin.com/in/natalia-a-06171441a" target="_blank" rel="noopener noreferrer" class="panel-social-link" title="LinkedIn" aria-label="Perfil de LinkedIn">
             💼
           </a>
         </div>
@@ -486,12 +490,12 @@ export class CVUI {
       <div class="completion-card">
         <span class="completion-icon">🌸🎉</span>
         <div class="completion-content">
-          <h4>Full CV Collected! (5/5)</h4>
-          <p>You have explored all 5 storefronts and assembled Natalia's full CV.</p>
+          <h4>¡Fragmentos de CV reunidos! (5/5)</h4>
+          <p>Exploraste las 5 tiendas y completaste mi CV.</p>
         </div>
         <div class="completion-actions">
-          <a href="documents/cv.pdf" target="_blank" rel="noopener noreferrer" class="btn-completion-pdf">View Full PDF</a>
-          <button type="button" class="btn-completion-dismiss" id="dismissCompletionBtn">&times;</button>
+          <a href="documents/cv.pdf" target="_blank" rel="noopener noreferrer" class="btn-completion-pdf">Ver PDF completo</a>
+          <button type="button" class="btn-completion-dismiss" id="dismissCompletionBtn" aria-label="Cerrar aviso">&times;</button>
         </div>
       </div>
     `;
