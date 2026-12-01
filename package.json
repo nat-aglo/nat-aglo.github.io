@@ -1,0 +1,10 @@
+{
+  "name": "nat-aglo-interactive-cv",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "2D interactive CV exploration game featuring Miffy",
+  "scripts": {
+    "test": "node --test test/**/*.test.js"
+  },
+  "private": true
+}
