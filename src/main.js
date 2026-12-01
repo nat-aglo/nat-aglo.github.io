@@ -13,7 +13,7 @@ import { CVUI } from './cvUI.js';
 function preloadAssets() {
   const directions = ['down', 'up', 'left', 'right'];
   const sprites = {};
-  
+
   const spritePromises = directions.map(dir => {
     return new Promise(resolve => {
       const img = new Image();
@@ -53,6 +53,20 @@ async function bootstrap() {
     return;
   }
 
+  // Screen containers and navigation buttons
+  const welcomeScreen = document.getElementById('welcomeScreen');
+  const introScreen = document.getElementById('introScreen');
+  const directCvScreen = document.getElementById('directCvScreen');
+  const adventureScreen = document.getElementById('adventureScreen');
+
+  const btnExplore = document.getElementById('btnExplore');
+  const btnStartAdventure = document.getElementById('btnStartAdventure');
+  const btnBackFromIntro = document.getElementById('btnBackFromIntro');
+  const btnDirectCV = document.getElementById('btnDirectCV');
+  const btnBackFromDirect = document.getElementById('btnBackFromDirect');
+  const btnExploreFromDirect = document.getElementById('btnExploreFromDirect');
+  const btnBackToWelcome = document.getElementById('btnBackToWelcome');
+
   // Preload sprites and background before starting loop
   const { sprites, background } = await preloadAssets();
 
@@ -73,44 +87,45 @@ async function bootstrap() {
     inputManager: input
   });
 
-  // Optional collision debug toggle listener (press 'C' or click button)
-  const debugToggleBtn = document.getElementById('toggleCollisionDebug');
-  const updateDebugBtnUI = () => {
-    if (debugToggleBtn) {
-      debugToggleBtn.textContent = renderer.showCollisionDebug ? 'Collisions: Visible' : 'Collisions: Hidden';
-      debugToggleBtn.classList.toggle('active', renderer.showCollisionDebug);
-    }
-  };
+  /**
+   * Switches between the main screens: 'welcome', 'intro', 'direct', and 'adventure'.
+   * Pauses player movement when the visitor is not on the adventure screen.
+   * @param {'welcome'|'intro'|'direct'|'adventure'} screenName
+   */
+  function showScreen(screenName) {
+    welcomeScreen?.classList.toggle('hidden', screenName !== 'welcome');
+    introScreen?.classList.toggle('hidden', screenName !== 'intro');
+    directCvScreen?.classList.toggle('hidden', screenName !== 'direct');
+    adventureScreen?.classList.toggle('hidden', screenName !== 'adventure');
 
-  if (debugToggleBtn) {
-    debugToggleBtn.addEventListener('click', () => {
-      renderer.toggleCollisionDebug();
-      updateDebugBtnUI();
-    });
+    if (screenName === 'adventure') {
+      if (!cvUI.isOpen) {
+        input.resume();
+      }
+    } else {
+      if (cvUI.isOpen) {
+        cvUI.closeModal();
+      }
+      input.pause();
+    }
   }
 
-  window.addEventListener('keydown', (e) => {
-    if (e.code === 'KeyC' && !cvUI.isOpen) {
-      renderer.toggleCollisionDebug();
-      updateDebugBtnUI();
-    }
-  });
+  // Navigation event listeners
+  btnExplore?.addEventListener('click', () => showScreen('intro'));
+  btnStartAdventure?.addEventListener('click', () => showScreen('adventure'));
+  btnBackFromIntro?.addEventListener('click', () => showScreen('welcome'));
+  btnDirectCV?.addEventListener('click', () => showScreen('direct'));
+  btnBackFromDirect?.addEventListener('click', () => showScreen('welcome'));
+  btnExploreFromDirect?.addEventListener('click', () => showScreen('intro'));
+  btnBackToWelcome?.addEventListener('click', () => showScreen('welcome'));
 
   // Update logic
   const update = (dt) => {
-    // 1. Proximity check for storefront interaction
     const nearby = cvManager.findNearbyStorefront(player);
     cvUI.setNearbyStorefront(nearby);
 
-    // 2. Movement update (paused automatically if modal is open)
     const dir = input.getDirection();
     player.update(dir, dt, collision);
-
-    // 3. Update debug HUD
-    const debugCoord = document.getElementById('debugCoords');
-    if (debugCoord) {
-      debugCoord.textContent = `X: ${Math.round(player.x)} | Y: ${Math.round(player.y)} | Facing: ${player.facing}`;
-    }
   };
 
   // Render logic
@@ -118,31 +133,10 @@ async function bootstrap() {
     renderer.render(player, collision.obstacles);
   };
 
-  // Launch Game Loop
+  // Start on the welcome screen and launch the game loop
+  showScreen('welcome');
   const loop = new GameLoop(update, render);
   loop.start();
-
-  // Support direct URL query parameters for deep-linking and visual testing
-  // e.g. ?open=stationery, ?expand=progress, ?collected=cafe,flower
-  const urlParams = new URLSearchParams(window.location.search);
-  const collectedParam = urlParams.get('collected');
-  if (collectedParam) {
-    collectedParam.split(',').forEach(id => cvManager.collect(id.trim()));
-  }
-  const expandParam = urlParams.get('expand');
-  if (expandParam === 'progress' || expandParam === 'true') {
-    cvUI.isProgressExpanded = true;
-    cvUI.renderProgress(cvManager.getProgress());
-  }
-  const openParam = urlParams.get('open');
-  if (openParam) {
-    const targetSf = cvManager.getFragment(openParam);
-    if (targetSf) {
-      cvUI.openModal(targetSf);
-    }
-  }
-
-  console.log('Stage 3 Neighborhood Integration active. Canvas: 1280x720.');
 }
 
 if (document.readyState === 'loading') {

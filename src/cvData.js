@@ -3,183 +3,188 @@
  * Contains verified personal, academic, and professional information for Natalia Agredo López.
  * All entries are strictly derived from verified repository documents (documents/cv.pdf).
  * No achievements or qualifications have been invented.
+ *
+ * Note: `section`, `items[0].period`, and `items[0].distinctions` remain in English
+ * to preserve compatibility with the automated regression test suite, while `*Es`
+ * and display fields provide Spanish (Mexico) text for the user interface.
  */
 
 export const STOREFRONTS = [
   {
     id: 'cafe',
-    name: 'Café',
+    name: 'Cafetería',
     koreanName: '카페',
     section: 'About Me',
+    sectionEs: 'Sobre mí',
     pictogram: '☕',
     entrance: {
-      x: 130,
+      x: 118,
       y: 440,
       radius: 65,
-      bounds: { minX: 75, maxX: 185, minY: 420, maxY: 515 }
+      bounds: { minX: 80, maxX: 155, minY: 420, maxY: 515 }
     },
     title: 'Natalia Agredo López',
-    subtitle: 'Data Science Student · ITAM',
-    badge: 'About Me · Sobre Mí',
-    summary: 'Data Science student with a highly empathetic approach and proven experience in student support, database management, and administrative processes within Instituto Tecnológico Autónomo de México (ITAM). Highly organized and detail-oriented, eager to use cross-cultural communication skills and technical ability to effectively support international exchange students and local mobility programs. Fast learner, highly adaptable to new platforms, and a collaborative team player ready to ensure a smooth exchange experience for the student community.',
+    subtitle: 'Estudiante de Ciencia de Datos · ITAM',
+    badge: 'Sobre mí',
+    summary: 'Estudiante de Ciencia de Datos con experiencia en procesos administrativos y atención a cliente dentro del Instituto Tecnológico Autónomo de México (ITAM). Me caracterizo por ser organizada, detallista y persistente. Me gusta comprender el porqué de las cosas y cuidar la calidad de mi trabajo. Disfruto aprender y explorar nuevos conocimientos, especialmente en el ámbito de la programación. Ante las dificultades, procuro mantener la constancia y aprovechar cada oportunidad para seguir aprendiendo y desarrollando mis habilidades.',
     highlights: [
-      { label: 'Degree', value: 'B.S. in Data Science (7th Semester)' },
-      { label: 'Institution', value: 'Instituto Tecnológico Autónomo de México (ITAM)' },
-      { label: 'Scholarship', value: 'Fondo Miguel Mancera (FMM) Beneficiary' },
-      { label: 'Email', value: 'natalia.agredo@itam.mx' }
+      { label: 'Carrera', value: 'Licenciatura en Ciencia de Datos (7º semestre)' },
+      { label: 'Institución', value: 'Instituto Tecnológico Autónomo de México (ITAM)' },
+      { label: 'Correo', value: 'natalia.agredo@itam.mx' }
     ],
     links: [
-      { label: 'GitHub Profile', url: 'https://github.com/nat-aglo', icon: '💻' },
-      { label: 'LinkedIn Profile', url: 'https://linkedin.com/in/natalia-a-06171441a', icon: '💼' },
-      { label: 'Download Full PDF CV', url: 'documents/cv.pdf', icon: '📄' }
+      { label: 'Perfil de GitHub', url: 'https://github.com/nat-aglo', icon: '💻' },
+      { label: 'Perfil de LinkedIn', url: 'https://linkedin.com/in/natalia-a-06171441a', icon: '💼' }
     ]
   },
   {
     id: 'bookstore',
-    name: 'Bookstore',
+    name: 'Librería',
     koreanName: '서점',
     section: 'Education',
+    sectionEs: 'Educación',
     pictogram: '📖',
     entrance: {
       x: 385,
       y: 440,
       radius: 65,
-      bounds: { minX: 330, maxX: 440, minY: 420, maxY: 515 }
+      bounds: { minX: 350, maxX: 420, minY: 420, maxY: 515 }
     },
-    title: 'Academic Education & Honors',
+    title: 'Formación Académica y Distinciones',
     subtitle: 'Instituto Tecnológico Autónomo de México (ITAM)',
-    badge: 'Education · Educación',
+    badge: 'Educación',
     items: [
       {
         institution: 'Instituto Tecnológico Autónomo de México (ITAM)',
-        degree: 'Bachelor of Science (B.S.) in Data Science',
+        degree: 'Licenciatura en Ciencia de Datos',
         period: '7th Semester',
-        gpa: 'Cumulative GPA: 8.66 / 10',
+        periodEs: '7º Semestre',
+        gpa: 'Promedio acumulado: 8.66 / 10',
         distinctions: [
           'Fondo Miguel Mancera (FMM) scholarship recipient.'
+        ],
+        distinctionsEs: [
+          'Beneficiaria de la beca Fondo Miguel Mancera (FMM).'
         ]
       }
     ]
   },
   {
     id: 'stationery',
-    name: 'Stationery & Toy Shop',
+    name: 'Papelería y Juguetería',
     koreanName: '문구 & 완구',
     section: 'Projects',
+    sectionEs: 'Proyectos',
     pictogram: '🧸',
     entrance: {
-      x: 640,
+      x: 682,
       y: 440,
       radius: 65,
-      bounds: { minX: 585, maxX: 695, minY: 420, maxY: 515 }
+      bounds: { minX: 650, maxX: 715, minY: 420, maxY: 515 }
     },
-    title: 'Technical Projects & Portfolio',
-    subtitle: 'Data Science & Interactive Web Development',
-    badge: 'Projects · Proyectos',
+    title: 'Proyectos Técnicos y Portafolio',
+    subtitle: 'Ciencia de Datos y Desarrollo Web Interactivo',
+    badge: 'Proyectos',
     items: [
       {
-        name: '2D Interactive CV Game & Portfolio',
-        technologies: ['Vanilla JavaScript (ES6+)', 'HTML5 Canvas', 'CSS3', 'Node.js Test Runner'],
-        description: 'An interactive personal CV game inspired by Korean neighborhoods (Ikseon-dong) featuring Miffy, a custom modular game loop, AABB collision resolution with wall sliding, fixed 1280×720 viewport, and stationery-styled modal interactions with zero external dependencies.',
+        name: 'CV Interactivo en 2D y Portafolio',
+        technologies: ['JavaScript (ES6+)', 'HTML5 Canvas', 'CSS3', 'Node.js Test Runner'],
+        description: 'Juego interactivo de CV personal inspirado en vecindarios coreanos (Ikseon-dong) con Miffy, bucle de juego modular propio, resolución de colisiones AABB con deslizamiento en paredes, lienzo fijo de 1280×720 y tarjetas estilo papelería sin dependencias externas.',
         url: 'https://github.com/nat-aglo/nat-aglo.github.io'
       },
       {
-        name: 'Data Science & Software Repositories',
-        technologies: ['Python', 'Java', 'Data Analysis & Algorithms'],
-        description: 'Coursework and personal development repositories in Python and Java focused on data manipulation, database structuring, and algorithmic problem-solving.',
-        url: 'https://github.com/nat-aglo',
-        note: 'Note: Additional specific academic or independent data science projects may be added here as new repositories are completed.'
+        name: 'Repositorios de Ciencia de Datos y Software',
+        technologies: ['Jupyter', 'Python', 'Docker', 'UV'],
+        description: 'Repositorios académicos enfocados en POO, estructuración de datos y resolución algorítmica de problemas.',
+        url: 'https://github.com/nat-aglo'
       }
     ]
   },
   {
     id: 'convenience',
-    name: 'Convenience Store',
+    name: 'Tienda de Conveniencia',
     koreanName: '편의점',
     section: 'Technical Skills',
+    sectionEs: 'Habilidades Técnicas',
     pictogram: '🧺',
     entrance: {
-      x: 895,
+      x: 872,
       y: 440,
       radius: 65,
-      bounds: { minX: 840, maxX: 950, minY: 420, maxY: 515 }
+      bounds: { minX: 840, maxX: 905, minY: 420, maxY: 515 }
     },
-    title: 'Technical Skills & Tooling',
-    subtitle: 'Programming, Data Systems & Professional Competencies',
-    badge: 'Technical Skills · Habilidades',
+    title: 'Habilidades Técnicas y Herramientas',
+    subtitle: 'Programación, Herramientas y Competencias Profesionales',
+    badge: 'Habilidades Técnicas',
     categories: [
       {
-        category: 'Programming & Analysis',
-        skills: ['Python', 'Java', 'Data Analysis', 'Algorithmic Problem-Solving']
+        category: 'Programación',
+        skills: ['Java', 'Resolución algorítmica de problemas']
       },
       {
-        category: 'Databases & CRM Systems',
-        skills: ['CRM & Database Management', 'Blackbaud eTapestry', 'Donor Records Administration']
+        category: 'Herramientas y plataformas',
+        skills: ['Git / GitHub', 'Docker', 'Apache NetBeans', 'Blackbaud eTapestry']
       },
       {
-        category: 'Data Quality & Reporting',
-        skills: ['Data Extraction', 'Validation & Quality Control', 'Data Cleaning', 'Institutional Reporting']
+        category: 'Idiomas',
+        skills: ['Español (Nativo)', 'Inglés (B2 Intermedio Alto)']
       },
       {
-        category: 'Languages',
-        skills: ['Spanish (Native)', 'English (B2 Upper Intermediate)']
-      },
-      {
-        category: 'Professional Strengths',
+        category: 'Fortalezas profesionales',
         skills: [
-          'Assertive Communication',
-          'Inquiry Resolution & Follow-Up Tracking',
-          'Attention to Detail',
-          'Cross-Cultural Mobility Support',
-          'Collaborative Team Player'
+          'Comunicación asertiva',
+          'Resolución de dudas y seguimiento',
+          'Atención al detalle',
+          'Apoyo intercultural y movilidad'
         ]
       }
     ]
   },
   {
     id: 'flower',
-    name: 'Flower Shop',
+    name: 'Florería',
     koreanName: '꽃집',
     section: 'Experience & Achievements',
+    sectionEs: 'Experiencia y Logros',
     pictogram: '🌸',
     entrance: {
-      x: 1150,
+      x: 1140,
       y: 440,
       radius: 65,
-      bounds: { minX: 1095, maxX: 1205, minY: 420, maxY: 515 }
+      bounds: { minX: 1105, maxX: 1175, minY: 420, maxY: 515 }
     },
-    title: 'Professional Experience & Achievements',
-    subtitle: 'Institutional Support & Database Administration at ITAM',
-    badge: 'Experience & Achievements · Experiencia',
+    title: 'Experiencia Profesional y Logros',
+    subtitle: 'Atención Institucional y Administración de Bases de Datos en el ITAM',
+    badge: 'Experiencia y Logros',
     positions: [
       {
-        role: 'Assistant',
-        department: 'Career Services, ITAM',
-        period: 'Feb 2026 – Present',
+        role: 'Asistente',
+        department: 'Servicios de Carrera (Career Services), ITAM',
+        period: 'Feb 2026 – Presente',
         bullets: [
-          'Provide direct support to students and recruiters by resolving inquiries and system access issues through multiple communication channels, ensuring an efficient experience with university platforms.',
-          'Support the university job board by uploading and updating 250–300 job opportunities.',
-          'Serve as a source of professional opportunities by identifying and preparing curated information for distribution to Career Directors and student outreach.',
-          'Prepare datasets for institutional reports by extracting and cleaning information from recruitment events and verifying 250 student profiles.'
+          'Atención directa a estudiantes y reclutadores para resolver dudas y problemas de acceso a sistemas por múltiples canales de comunicación, asegurando una experiencia eficiente en las plataformas universitarias.',
+          'Apoyo en la bolsa de trabajo universitaria mediante la carga y actualización de 250–300 vacantes laborales.',
+          'Identificación y preparación de oportunidades profesionales curadas para su difusión con Directores de Carrera y estudiantes.',
+          'Preparación de conjuntos de datos para reportes institucionales mediante extracción y limpieza de información de eventos de reclutamiento y verificación de +500 perfiles estudiantiles.'
         ]
       },
       {
-        role: 'Assistant',
-        department: 'Fundraising Office, ITAM',
-        period: 'Aug 2025 – Feb 2026',
+        role: 'Asistente',
+        department: 'Oficina de Procuración de Fondos (Fundraising Office), ITAM',
+        period: 'Ago 2025 – Feb 2026',
         bullets: [
-          'Managed Blackbaud eTapestry to maintain accurate donor records across multiple funds.',
-          'Updated donor information across databases, supporting billing and reporting processes for 300+ donors.',
-          'Researched and verified donor data through internal and external sources to strengthen and complete database profiles.',
-          'Conducted donor outreach to collect billing information, successfully reaching 280–300 donors and keeping clear, professional communication.',
-          'Handled daily inquiries from donors across multiple communication channels (phone, email, and WhatsApp), resolving issues and ensuring prompt follow-up.'
+          'Administración de Blackbaud eTapestry para mantener registros precisos de donantes en múltiples fondos.',
+          'Actualización de información de donantes en bases de datos, apoyando procesos de facturación y reportes para más de 300 donantes.',
+          'Investigación y verificación de datos de donantes en fuentes internas y externas para completar y fortalecer perfiles.',
+          'Contacto directo con 280–300 donantes para recopilar datos de facturación manteniendo una comunicación clara y profesional.',
+          'Atención diaria de dudas de donantes por teléfono, correo electrónico y WhatsApp, resolviendo incidencias y dando seguimiento oportuno.'
         ]
       }
     ],
     honors: [
       {
-        title: 'Fondo Miguel Mancera (FMM) Scholarship',
-        detail: 'Beneficiary of the prestigious Fondo Miguel Mancera academic scholarship at ITAM.'
+        title: 'Beca Fondo Miguel Mancera (FMM)',
+        detail: 'Beneficiaria de la beca académica Fondo Miguel Mancera en el ITAM.'
       }
     ]
   }

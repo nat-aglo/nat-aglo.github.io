@@ -232,3 +232,56 @@ Implemented Stage 4 on feature branch `feature/cv-interactions` (baseline `73320
 
 ### 6. Missing CV Content & Known Notes
 - **Projects Section**: `documents/cv.pdf` does not contain a dedicated projects section. The verified 2D interactive CV game and general GitHub profile (`https://github.com/nat-aglo`) were added as verified baseline projects. Further course or personal data science projects can be populated in `src/cvData.js`.
+
+---
+
+## Entry: 2026-11-30 — Integration of Calibrated Facade Collision Geometry
+
+### 1. Summary
+Transferred and froze the approved permanent collision geometry calibrated via the collision editor into `feature/welcome-and-rewards`. Replaced placeholder facade segments in `src/collision.js` with pixel-perfect solid AABB obstacles corresponding to the environmental background artwork.
+
+### 2. Geometry Details & Doorway Openings
+- **Upper Roofs**: `x: 0, y: 0, width: 1280, height: 422` (solid top block above door opening level).
+- **Cafe Left Wall**: `x: 0, y: 424, width: 91, height: 29`
+- **Cafe & Bookstore Wall**: `x: 146, y: 424, width: 212, height: 32` (Cafe Doorway opening: `X: 91..146`, width 55px, center `118`)
+- **Bookstore & Toy Shop Wall**: `x: 412, y: 422, width: 245, height: 33` (Bookstore Doorway opening: `X: 358..412`, width 54px, center `385`)
+- **Toy Shop & Convenience Wall**: `x: 708, y: 424, width: 140, height: 30` (Toy Shop Doorway opening: `X: 657..708`, width 51px, center `682`)
+- **Convenience & Flower Wall**: `x: 897, y: 423, width: 218, height: 32` (Convenience Doorway opening: `X: 848..897`, width 49px, center `872`)
+- **Flower Shop Right Wall**: `x: 1164, y: 422, width: 116, height: 33` (Flower Shop Doorway opening: `X: 1115..1164`, width 49px, center `1140`)
+- **Lower Curb**: `x: 0, y: 592, width: 1280, height: 128` (caps Miffy at `y = 520`).
+
+### 3. Storefront Interaction Zones Alignment
+- Updated storefront entrance coordinates and interaction zones in `src/cvData.js`:
+  - Cafe: `X = 118` (bounds: `80..155`)
+  - Bookstore: `X = 385` (bounds: `350..420`)
+  - Stationery & Toy: `X = 682` (bounds: `650..715`)
+  - Convenience: `X = 872` (bounds: `840..905`)
+  - Flower: `X = 1140` (bounds: `1105..1175`)
+- Aligned doorway step-up regression assertions in `test/collision.test.js` and proximity detection in `test/cvInteractions.test.js`.
+
+### 4. Verification Evidence
+- Command: `npm test`
+- Results: **41 passing tests across 12 suites, 0 failures** (preserving all existing regression tests).
+
+---
+
+## Entry: 2026-11-30 — Final User-Facing Experience & Spanish (Mexico) Localization
+
+### 1. Summary
+Completed the final user-facing experience on `feature/welcome-and-rewards` with a minimal, readable vanilla HTML/CSS/JS implementation:
+- Added a Korean stationery-styled **Welcome Screen** (`#welcomeScreen`) in Spanish (`es-MX`) featuring Miffy (`miffy-down.png`), a brief verified personal introduction, and two navigation buttons (*Explorar mi vecindario* and *Ver mi CV directamente*).
+- Added a **Direct CV Access Screen** (`#directCvScreen`) providing immediate access to `documents/cv.pdf`, GitHub (`https://github.com/nat-aglo`), LinkedIn (`https://linkedin.com/in/natalia-a-06171441a`), and email (`mailto:natalia.agredo@itam.mx`) without playing.
+- Updated the **Interactive Adventure Screen** (`#adventureScreen`) with a pastel cream and pink aesthetic, hidden development coordinates and collision overlays by default, a *Volver al inicio* button, and PDF gating so `documents/cv.pdf` remains hidden in the adventure until all 5 fragments (`5/5`) are collected.
+- Translated all visible user-facing text in `index.html`, `src/cvData.js`, and `src/cvUI.js` to Spanish (Mexico), while preserving internal test-checked fields (`section`, `items[0].period`, `items[0].distinctions`) so all 41 regression tests pass untouched.
+- Removed test-only URL query parameter bypasses (`?collected=...`, `?expand=...`, `?open=...`) from `src/main.js`.
+
+### 2. Verification Evidence
+- **Automated Tests**: `npm test` -> **41 passing tests across 12 suites, 0 failures**.
+- **Local HTTP Preview**: Verified `index.html`, `style.css`, `src/main.js`, `documents/cv.pdf`, `assets/characters/miffy/miffy-down.png`, and `assets/environments/neighborhood/neighborhood-morning-v1.png` all return `HTTP 200`.
+
+### 3. Targeted Content & Navigation Adjustments
+- Updated Welcome screen button labels to *Modo Interactivo* (`#btnExplore`) and *Acceso directo* (`#btnDirectCV`), preserving the direct-access screen (`#directCvScreen`).
+- Added a minimal pre-adventure introduction screen (`#introScreen`) after *Modo Interactivo* with gameplay controls, a *Comenzar* button (`#btnStartAdventure`), a *Volver al inicio* button (`#btnBackFromIntro`), and a hidden `#introPersonalNote` slot ready for the pending personal explanation.
+- Updated `src/cvData.js` to remove the portfolio placeholder note and adjust technical skills (removed Python, data analysis, CRM/donor database items, and data quality subsection; added Git / GitHub, Docker, and Apache NetBeans).
+- Re-verified `npm test` (41 passing tests, 0 failures).
+

@@ -131,17 +131,17 @@ describe('Student Task B: AABB Collision Detection Tests', () => {
 
     it('allows Miffy to reach all five storefront entrances cleanly', () => {
       const entranceCenters = [
-        { name: 'Cafe', x: 130 },
+        { name: 'Cafe', x: 118 },
         { name: 'Bookstore', x: 385 },
-        { name: 'Toy Shop', x: 640 },
-        { name: 'Convenience', x: 895 },
-        { name: 'Flower Shop', x: 1150 }
+        { name: 'Toy Shop', x: 682 },
+        { name: 'Convenience', x: 872 },
+        { name: 'Flower Shop', x: 1140 }
       ];
 
       for (const entrance of entranceCenters) {
         const player = { x: entrance.x - 21, y: 480, width: 42, height: 72 };
         neighborhoodCollision.resolveMovement(player, 0, -55);
-        // Player should step up into the door opening past wallY (455) down to doorY (425)
+        // Player should step up into the door opening past facade walls down to door level
         assert.ok(player.y <= 430, `${entrance.name} should allow stepping up to door, reached y=${player.y}`);
       }
     });
@@ -152,10 +152,10 @@ describe('Student Task B: AABB Collision Detection Tests', () => {
       assert.equal(player.x, 1240); // Movement blocked because proposedX + width > 1280
     });
 
-    it('blocks Miffy from walking below the lower street curb boundary (y > 675)', () => {
-      const player = { x: 620, y: 620, width: 42, height: 72 };
-      neighborhoodCollision.resolveMovement(player, 0, 80); // 620 + 72 + 80 = 772, intersects street-bottom (y: 675)
-      assert.equal(player.y, 620); // Blocked
+    it('caps Miffy at y = 520 using the lower street curb boundary', () => {
+      const player = { x: 620, y: 520, width: 42, height: 72 };
+      neighborhoodCollision.resolveMovement(player, 0, 1); // 520 + 72 + 1 overlaps street-bottom (y: 592)
+      assert.equal(player.y, 520);
     });
   });
 });
